@@ -8,4 +8,16 @@ MR-PROLLIM aims to surmount both the barriers. It adopts Pleiotropy-RObust Log-L
 
 MR-PROLLIM relies on maximum likelihood estimation (MLE) and requires **individual-level data**. For binary exposure, the data should be measured in one sample. For continuous exposure, the data can be measured in one sample or two independent samples.  
 
+***
+### Installation
+To install MR-PROLLIM, run `devtools::install_github("limintao-pku/MR-PROLLIM")` or `remotes::install_github("limintao-pku/MR-PROLLIM")`.  
+If you haven't installed the `devtools` or `remotes` package, run `install.packages("devtools")` or `install.packages("remote")`.  
+Use `library(MRprollim)` to load the package.  
+
+***
+### Flowchart for using MR-PROLLIM
+![Flowchart for MR-PROLLIM package](https://user-images.githubusercontent.com/117837946/208672637-bab40d60-c96d-4dc7-926a-729b6b77b4a4.jpg)
+
+  
+
 
