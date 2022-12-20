@@ -16,8 +16,10 @@ Use `library(MRprollim)` to load the package.
 
 ***
 ### Flowchart for using MR-PROLLIM
-![Flowchart for MR-PROLLIM package](https://user-images.githubusercontent.com/117837946/208672637-bab40d60-c96d-4dc7-926a-729b6b77b4a4.jpg)
-
+![Flowchart for MR-PROLLIM package](https://user-images.githubusercontent.com/117837946/208683660-b53ac2b8-73be-4fb0-91a0-289425a57fd3.jpg)
+We recommend a two-step SNP selection procedure in MR-PROLLIM practice:  
+1. First-step SNP selection: Obtain a group of candidate SNPs according to external GWAS summary data. These candidates are significant and nominally independent (e.g., LD _r_<sup>2</sup> < 0.05). The first-step _P_ threshold may be set at a relaxed level to include a few thousand candidate SNPs.
+2. Second-step SNP selection: Select according to Wald _P_ values calculated based on individual-level data. The second-step _P_ threshold may be stricter and should keep the probability that one zero-effect SNP passes these two sequential tests at a low level. This probability can be estimated with `calcu_fpr` if the two tests are correlated. Otherwise, it can be simply calculated as `first-step threshold * second-step threshold`.
   
 
 
