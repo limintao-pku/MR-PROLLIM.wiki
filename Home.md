@@ -177,3 +177,42 @@ MR-PROLLIM requires individual-level data as input. In this example, we will gen
 	  
 	  return(list(x=x,y=y,g=g,c=c))
 	}
+***
+We will start from an example where the exposure is continuous and all data are measured in one sample.  
+
+	set.seed(123)
+	#The true effect (log RR) is 0.3
+	dat<-get_cont_data()
+
+	#On Windows, set parallel_trace = T will open the CMD to print tracking messages. It relies on PowerShell.
+	#Please ensure that the PowerShell has been installed. You may also set parallel_trace = F to disable these prints.
+	#Two cores will be used for parallel computation. You may increase the cores to accelerate the procedure. 
+	#Please keep an eye on the memory usage.
+	#The global_search procedure may take several minutes.
+	#The Wald P threshold is set at 1e-5 for simplicity. 
+	#The following code will implement the random-effects MR-PROLLIM algorithm.
+	fit_p3<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	                      est_type="p3",p_snp=1e-5,
+	                      twosample_data=NULL,
+	                      control_p3=list(n_snp_limit=50),
+	                      control_global_search=list(global_search=T))
+	
+	#Get the result summaries
+	summary.mrp(fit_p3,sd(dat$x))
+
+	#The following code will implement the MR-PROLLIM classic algorithms.
+	fit_mmqr<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	                        est_type="me_mo_q_re",p_snp=5e-8,
+	                        twosample_data=NULL,
+	                        control_me_mo_q_re=NULL)
+	summary.mrp(fit_mmqr,sd(dat$x))
+
+	#The following code will implement the robust fixed-effects MR-PROLLIM algorithm (with first-stage simplification).
+	#Data from fit_mmqr can be used to accelerate the procedure.
+	fit_p2<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	                      est_type="p2",p_snp=5e-8,
+	                      twosample_data=NULL,
+	                      control_p12=list(stage1_simplification=T),
+	                      data_nohp=fit_mmqr$data_me_mo_q_re)
+	summary.mrp(fit_p2,sd(dat$x))
+ 
