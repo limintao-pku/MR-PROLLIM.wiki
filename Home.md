@@ -25,8 +25,8 @@ We recommend a two-step SNP selection procedure in MR-PROLLIM practice:
 2. Second-step SNP selection: Select according to Wald _P_ values calculated based on individual-level data. The second-step _P_ threshold may be stricter and should keep the probability that one zero-effect SNP passes these two sequential tests at a low level. This probability can be estimated with `calcu_fpr` if the two tests are correlated. Otherwise, it can be simply calculated as `first-step threshold * second-step threshold`.
 
 ***
-### Example
-MR-PROLLIM requires individual-level data as input. In this example, we will generate simulated data.  
+### Examples
+MR-PROLLIM requires individual-level data as input. In this example, we will generate simulated data.   
 
 	#prepare some functions
 	crt_MR_g<-function(n_snp,n_sample,p_minor){
@@ -109,6 +109,9 @@ MR-PROLLIM requires individual-level data as input. In this example, we will gen
 	    print(mean(y))
 	  }
 	  
+	  #add NAs to the SNP matrix
+	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
+	  
 	  return(list(x=x,y=y,g=g,c=c))
 	}
 	
@@ -175,6 +178,8 @@ MR-PROLLIM requires individual-level data as input. In this example, we will gen
 	    print(mean(y))
 	  }
 	  
+	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
+	  
 	  return(list(x=x,y=y,g=g,c=c))
 	}
 ***
@@ -189,7 +194,7 @@ We will start from an example where the exposure is continuous and all data are 
 	#Two cores will be used for parallel computation. You may increase the cores to accelerate the procedure. 
 	#Please keep an eye on the memory usage.
 	#The global_search procedure may take several minutes.
-	#The Wald P threshold is set at 1e-5 for simplicity. 
+	#The Wald P threshold is set to 1e-5 for simplicity. 
 	#The following code will implement the random-effects MR-PROLLIM algorithm.
 	fit_p3<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
 	                      est_type="p3",p_snp=1e-5,
@@ -215,4 +220,138 @@ We will start from an example where the exposure is continuous and all data are 
 	                      control_p12=list(stage1_simplification=T),
 	                      data_nohp=fit_mmqr$data_me_mo_q_re)
 	summary.mrp(fit_p2,sd(dat$x))
- 
+***
+The next example corresponds to two-sample MR.  
+
+	#generate two-sample data
+	set.seed(456)
+	if(T){
+	  n<-30000
+	  n_snp<-100
+	  
+	  c<-rnorm(n)
+	  u10<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
+	  u20<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
+	  
+	  if(T){
+	    pg<-runif(n_snp,0.1,0.4)
+	    k0<-runif(n_snp,-0.1,0.1)
+	  }
+	  g<-crt_MR_g(n_snp,n,matrix(pg,nrow=n,ncol=n_snp,byrow=T)+
+	                t(t(matrix(as.numeric(c>0),nrow=n,ncol=n_snp))*k0))
+	  
+	  g3<-g2<-g
+	  colnames(g)<-paste0("rs",1:n_snp)
+	  
+	  if(T){
+	    sk_2<-0.08^2
+	    out_k<-MASS::mvrnorm(n_snp,c(0,0),matrix(c(sk_2*1,sk_2*2*0.9,sk_2*2*0.9,sk_2*4),2))
+	    k1<-out_k[,1]
+	    k2<-out_k[,2]
+	  }
+	  
+	  b1<-0.3
+	  p1<-0.5
+	  p2<-0.5
+	  u1<-1
+	  s1_2<-0.06^2
+	  rho<-0.9
+	  u2<-0
+	  
+	  for(j in 1:n_snp){
+	    q1<-rbinom(1,1,p1)
+	    q2<-rbinom(1,1,p2)
+	    out_h<-q1*(MASS::mvrnorm(1,c(u2,2*u2),matrix(c(s1_2,2*rho*s1_2,2*rho*s1_2,4*s1_2),2))+
+	                 c(k1[j],k2[j])*u1*q2)
+	    
+	    g2[which(g[,j]==1),j]<-k1[j]
+	    g2[which(g[,j]==2),j]<-k2[j]
+	    
+	    g3[which(g[,j]==1),j]<-out_h[1]
+	    g3[which(g[,j]==2),j]<-out_h[2]
+	  }
+	  
+	  x<-g2%*%rep(1,n_snp)+0.2*c+u10
+	  
+	  if(T){
+	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
+	    py<-exp(py-mean(py)-2.3)
+	    print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
+	    py[py>=1]<-1
+	    y<-rbinom(n,1,py)
+	    print(mean(y))
+	  }
+	  
+	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
+	}
+	g0<-g
+	x0<-x
+	c0<-c
+
+	if(T){
+	  n<-50000
+	  n_snp<-100
+	  
+	  c<-rnorm(n)
+	  u10<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
+	  u20<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
+	  
+	  if(F){
+	    pg<-runif(n_snp,0.1,0.4)
+	    k0<-runif(n_snp,-0.1,0.1)
+	  }
+	  g<-crt_MR_g(n_snp,n,matrix(pg,nrow=n,ncol=n_snp,byrow=T)+
+	                t(t(matrix(as.numeric(c>0),nrow=n,ncol=n_snp))*k0))
+	  
+	  g3<-g2<-g
+	  colnames(g)<-paste0("rs",1:n_snp)
+	  
+	  if(F){
+	    sk_2<-0.08^2
+	    out_k<-MASS::mvrnorm(n_snp,c(0,0),matrix(c(sk_2*1,sk_2*2*0.9,sk_2*2*0.9,sk_2*4),2))
+	    k1<-out_k[,1]
+	    k2<-out_k[,2]
+	  }
+	  
+	  b1<-0.3
+	  p1<-0.5
+	  p2<-0.5
+	  u1<-1
+	  s1_2<-0.06^2
+	  rho<-0.9
+	  u2<-0
+	  
+	  for(j in 1:n_snp){
+	    q1<-rbinom(1,1,p1)
+	    q2<-rbinom(1,1,p2)
+	    out_h<-q1*(MASS::mvrnorm(1,c(u2,2*u2),matrix(c(s1_2,2*rho*s1_2,2*rho*s1_2,4*s1_2),2))+
+	                 c(k1[j],k2[j])*u1*q2)
+	    
+	    g2[which(g[,j]==1),j]<-k1[j]
+	    g2[which(g[,j]==2),j]<-k2[j]
+	    
+	    g3[which(g[,j]==1),j]<-out_h[1]
+	    g3[which(g[,j]==2),j]<-out_h[2]
+	  }
+	  
+	  x<-g2%*%rep(1,n_snp)+0.2*c+u10
+	  
+	  if(T){
+	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
+	    py<-exp(py-mean(py)-2.3)
+	    print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
+	    py[py>=1]<-1
+	    y<-rbinom(n,1,py)
+	    print(mean(y))
+	  }
+	  
+	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
+	}
+
+	fit_p3<-est_proc_cont(x=x0,y=y,g=g,c=list(cbind(c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	                      est_type="p3",p_snp=1e-5,
+	                      twosample_data=list(g=g0,c=list(cbind(c0))),
+	                      control_p3=list(n_snp_limit=50),
+	                      control_global_search=list(global_search=T))
+	summary.mrp(fit_p3,sd(x0))
+
