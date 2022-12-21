@@ -190,7 +190,7 @@ We will start from an example where the exposure is continuous and all data are 
 	dat<-get_cont_data()
 
 	#On Windows, set parallel_trace = T will open the CMD to print tracking messages. It relies on PowerShell.
-	#Please ensure that the PowerShell has been installed. You may also set parallel_trace = F to disable these prints.
+	#Please ensure that the PowerShell has been installed if you are using Windows. You may also set parallel_trace = F to disable these prints.
 	#Two cores will be used for parallel computation. You may increase the cores to accelerate the procedure. 
 	#Please keep an eye on the memory usage.
 	#The global_search procedure may take several minutes.
@@ -224,6 +224,7 @@ We will start from an example where the exposure is continuous and all data are 
 The next example corresponds to two-sample MR.  
 
 	#generate two-sample data
+	#The true effect (log RR) is 0.3
 	set.seed(456)
 	if(T){
 	  n<-30000
@@ -354,4 +355,93 @@ The next example corresponds to two-sample MR.
 	                      control_p3=list(n_snp_limit=50),
 	                      control_global_search=list(global_search=T))
 	summary.mrp(fit_p3,sd(x0))
+
+	fit_mmqr<-est_proc_cont(x=x0,y=y,g=g,c=list(cbind(c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	                        est_type="me_mo_q_re",p_snp=5e-8,
+	                        twosample_data=list(g=g0,c=list(cbind(c0))),
+	                        control_me_mo_q_re=NULL)
+	summary.mrp(fit_mmqr,sd(x0))
+
+	fit_p2<-est_proc_cont(x=x0,y=y,g=g,c=list(cbind(c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	                      est_type="p2",p_snp=5e-8,
+	                      twosample_data=list(g=g0,c=list(cbind(c0))),
+	                      control_p12=list(stage1_simplification=T),
+	                      data_nohp=fit_mmqr$data_me_mo_q_re)
+	summary.mrp(fit_p2,sd(x0))
+***
+The following example corresponds to binary exposure.  
+
+	set.seed(789)
+	#The true effect (log RR) is 0.3
+	dat<-get_bi_data()
+
+	dat_bi<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=5,parallel_trace=T,
+	                    est_type="p3",snp_exp_check=F,p_snp=1e-5,
+	                    control_p3=list(n_snp_limit=50,inspect_data_p3=T))
+	fit_p3<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	                    est_type="p3",snp_exp_check=F,p_snp=1e-5,
+	                    control_p3=list(n_snp_limit=50),data_p3=dat_bi,
+	                    control_global_search=list(global_search=T))
+	summary.mrp(fit_p3,1)
+
+	dat_bi2<-data_p32data_me_mo_q_re(data_p3=dat_bi,length_all=length(dat$x),p_cut=5e-8)
+	fit_mmqr<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	                      est_type="me_mo_q_re",snp_exp_check=F,p_snp=5e-8,
+	                      control_me_mo_q_re=NULL,data_me_mo_q_re=dat_bi2)
+	summary.mrp(fit_mmqr,1)
+
+	dat_bi3<-data_p32data_p12(data_p3=dat_bi,p_cut=5e-8)
+	fit_p2<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	                    est_type="p2",snp_exp_check=F,p_snp=5e-8,
+	                    control_p12=list(stage1_simplification=T),data_p12=dat_bi3)
+	summary.mrp(fit_p2,1)
+***
+The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection.  
+
+	set.seed(123)
+	n<-10000
+	x<-rnorm(n)
+	g<-crt_MR_g(1000,n,runif(1000,0.1,0.5))
+	colnames(g)<-paste0("rs",1:1000)
+	eff<-se<-NA
+	#Suppose the first-step tests only use half of the sample.
+	for(i in 1:1000){
+	  fit<-lm(x[1:5000]~g[1:5000,i])
+	  eff[i]<-coef(fit)[2]
+	  se[i]<-sqrt(vcov(fit)[2,2])
+	}
+
+	#The function will automatically remove 8 SNPs because they do not satisfy n_min_limit
+	fit<-calcu_fpr(p1=1e-3,p2=c(1e-5,1e-6,1e-7),summary_data=data.frame(snp=paste0("rs",1:1000),eff=eff,se=se),
+	               x=x,g=g,c=NULL,c_inherit=T,type="c",
+	               n_min_limit=100,
+	               mc.cores=5,parallel_trace=F,dt=T,cd=T,
+	               cover=0.9999)
+	fit$p_fpr
+***
+The following example shows how to use the function `get_sig_snp`, which may be useful if there are a large number of candidate SNPs before a formal MR analysis.
+
+	set.seed(456)
+	n<-10000
+	g<-crt_MR_g(1000,n,runif(1000,0.1,0.5))
+	colnames(g)<-paste0("rs",1:1000)
+	k<-rnorm(1000,0,0.1)
+	k[sample(1:1000,800)]<-0
+	u<-rnorm(n)
+	c<-rnorm(n)
+
+	px<-g%*%k+0.2*c+0.5*u
+	px<-exp(px-mean(px)-2.5)
+	print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
+	px[px>=1]<-1
+	x<-rbinom(n,1,px)
+	print(mean(x))
+
+	#One SNP will be recoded because the number of 2 is larger than the number of 0.
+	#Two SNPs will be removed because they do not satisfy n_min_limit.
+	fit<-get_sig_snp(x=x,g=g,c=list(cbind(c)),c_inherit=T,type="b",bi_type="log",
+	                 p_cut=c(1e-5),cd_g_code=T,trinary_only=T,n_min_limit=100,
+	                 mc.cores=5,parallel_trace=T,dt=T,nlm=T)
+	summary(fit$p);hist(fit$p)
+	fit$sig_snp_loc[[1]]
 
