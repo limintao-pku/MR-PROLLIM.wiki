@@ -11,15 +11,169 @@ MR-PROLLIM relies on maximum likelihood estimation (MLE) and requires **individu
 ***
 ### Installation
 To install MR-PROLLIM, run `devtools::install_github("limintao-pku/MR-PROLLIM")` or `remotes::install_github("limintao-pku/MR-PROLLIM")`.  
+
 If you haven't installed the `devtools` or `remotes` package, run `install.packages("devtools")` or `install.packages("remote")`.  
+
 Use `library(MRprollim)` to load the package.  
 
 ***
 ### Flowchart for using MR-PROLLIM
 ![Flowchart for MR-PROLLIM package](https://user-images.githubusercontent.com/117837946/208683660-b53ac2b8-73be-4fb0-91a0-289425a57fd3.jpg)
 We recommend a two-step SNP selection procedure in MR-PROLLIM practice:  
-1. First-step SNP selection: Obtain a group of candidate SNPs according to external GWAS summary data. These candidates are significant and nominally independent (e.g., LD _r_<sup>2</sup> < 0.05). The first-step _P_ threshold may be set at a relaxed level to include a few thousand candidate SNPs.
+1. First-step SNP selection: Obtain a group of candidate SNPs according to external GWAS summary data. These candidates are significant and nominally independent (e.g., LD _r_<sup>2</sup> < 0.05). The first-step _P_ threshold may be set loosely to include a few thousand candidate SNPs.
+
 2. Second-step SNP selection: Select according to Wald _P_ values calculated based on individual-level data. The second-step _P_ threshold may be stricter and should keep the probability that one zero-effect SNP passes these two sequential tests at a low level. This probability can be estimated with `calcu_fpr` if the two tests are correlated. Otherwise, it can be simply calculated as `first-step threshold * second-step threshold`.
-  
 
+***
+### Example
+MR-PROLLIM requires individual-level data as input. In this example, we will generate simulated data.  
 
+	#prepare some functions
+	crt_MR_g<-function(n_snp,n_sample,p_minor){
+	  #this function generates genotype data
+	  p_minor<-rbind(p_minor)
+	  out<-matrix(NA,nrow=n_sample,ncol=n_snp)
+	  for(i in 1:n_snp){
+	    x<-rbinom(n_sample,1,1-(1-p_minor[,i])^2)
+	    y<-rbinom(n_sample,1,p_minor[,i]^2/(1-(1-p_minor[,i])^2))+1L
+	    x[x==1]<-y[x==1]
+	    out[,i]<-x
+	  }
+	  return(out)
+	}
+	
+	get_cont_data<-function(){
+	  #this function generates genotype and phenotype data for MR-PROLLIM. The exposure is continuous.
+	  n<-50000
+	  n_snp<-100
+	  
+	  c<-rnorm(n)
+	  u10<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
+	  u20<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
+	  
+	  if(T){
+	    pg<-runif(n_snp,0.1,0.4)
+	    k0<-runif(n_snp,-0.1,0.1)
+	  }
+	  #the control variable c can influence the minor allele frequencies
+	  g<-crt_MR_g(n_snp,n,matrix(pg,nrow=n,ncol=n_snp,byrow=T)+
+	                t(t(matrix(as.numeric(c>0),nrow=n,ncol=n_snp))*k0))
+	  
+	  g3<-g2<-g
+	  colnames(g)<-paste0("rs",1:n_snp)
+	  
+	  #generate SNP-exposure effect
+	  #install.packages("MASS")
+	  if(T){
+	    sk_2<-0.08^2
+	    out_k<-MASS::mvrnorm(n_snp,c(0,0),matrix(c(sk_2*1,sk_2*2*0.9,sk_2*2*0.9,sk_2*4),2))
+	    k1<-out_k[,1]
+	    k2<-out_k[,2]
+	  }
+	  
+	  #see our paper for what these parameters mean
+	  b1<-0.3
+	  p1<-0.5
+	  p2<-0.5
+	  u1<-1
+	  s1_2<-0.06^2
+	  rho<-0.9
+	  u2<-0
+	  
+	  #generate pleiotropic effects
+	  for(j in 1:n_snp){
+	    q1<-rbinom(1,1,p1)
+	    q2<-rbinom(1,1,p2)
+	    out_h<-q1*(MASS::mvrnorm(1,c(u2,2*u2),matrix(c(s1_2,2*rho*s1_2,2*rho*s1_2,4*s1_2),2))+
+	                    c(k1[j],k2[j])*u1*q2)
+	    
+	    g2[which(g[,j]==1),j]<-k1[j]
+	    g2[which(g[,j]==2),j]<-k2[j]
+	    
+	    g3[which(g[,j]==1),j]<-out_h[1]
+	    g3[which(g[,j]==2),j]<-out_h[2]
+	  }
+	  
+	  x<-g2%*%rep(1,n_snp)+0.2*c+u10
+
+	  #The log-linear model has an innate limitation. It cannot guarantee the probabilities
+	  #to be <= 1. We force these abnormal probabilities to be 1 in this function. As MR-PROLLIM
+	  #focuses on individual SNPs. The log-linear model should be an appropriate approximation
+	  #if there are not too many such abnormal probabilities.
+	  if(T){
+	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
+	    py<-exp(py-mean(py)-2.3)
+	    print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
+	    py[py>=1]<-1
+	    y<-rbinom(n,1,py)
+	    print(mean(y))
+	  }
+	  
+	  return(list(x=x,y=y,g=g,c=c))
+	}
+	
+	get_bi_data<-function(){
+	  #this function generates genotype and phenotype data for MR-PROLLIM. The exposure is binary.
+	  n<-50000
+	  n_snp<-100
+	  
+	  c<-rnorm(n)
+	  u10<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
+	  u20<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
+
+	  pg<-runif(n_snp,0.1,0.4)
+	  k0<-runif(n_snp,-0.1,0.1)
+	  g<-crt_MR_g(n_snp,n,matrix(pg,nrow=n,ncol=n_snp,byrow=T)+
+	                t(t(matrix(as.numeric(c>0),nrow=n,ncol=n_snp))*k0))
+	  
+	  g3<-g2<-g
+	  colnames(g)<-paste0("rs",1:n_snp)
+	  
+	  if(T){
+	    sk_2<-0.1^2
+	    out_k<-MASS::mvrnorm(n_snp,c(0,0),matrix(c(sk_2*1,sk_2*2*0.9,sk_2*2*0.9,sk_2*4),2))
+	    k1<-out_k[,1]
+	    k2<-out_k[,2]
+	  }
+	  
+	  b1<-0.3
+	  p1<-0.5
+	  p2<-0.5
+	  u1<-1
+	  s1_2<-0.08^2
+	  rho<-0.9
+	  u2<-0
+	  
+	  for(j in 1:n_snp){
+	    q1<-rbinom(1,1,p1)
+	    q2<-rbinom(1,1,p2)
+	    out_h<-q1*(MASS::mvrnorm(1,c(u2,2*u2),matrix(c(s1_2,2*rho*s1_2,2*rho*s1_2,4*s1_2),2))+
+	                 c(k1[j],k2[j])*u1*q2)
+	    
+	    g2[which(g[,j]==1),j]<-k1[j]
+	    g2[which(g[,j]==2),j]<-k2[j]
+	    
+	    g3[which(g[,j]==1),j]<-out_h[1]
+	    g3[which(g[,j]==2),j]<-out_h[2]
+	  }
+	  
+	  if(T){
+	    px<-g2%*%rep(1,n_snp)+0.1*c+0.3*u10
+	    px<-exp(px-mean(px)-2)
+	    print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
+	    px[px>=1]<-1
+	    x<-rbinom(n,1,px)
+	    print(mean(x))
+	  }
+
+	  if(T){
+	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
+	    py<-exp(py-mean(py)-2.3)
+	    print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
+	    py[py>=1]<-1
+	    y<-rbinom(n,1,py)
+	    print(mean(y))
+	  }
+	  
+	  return(list(x=x,y=y,g=g,c=c))
+	}
