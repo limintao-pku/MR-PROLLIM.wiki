@@ -133,7 +133,7 @@ MR-PROLLIM requires individual-level data as input. In these examples, we will g
 	  colnames(g)<-paste0("rs",1:n_snp)
 	  
 	  if(T){
-	    sk_2<-0.1^2
+	    sk_2<-0.15^2
 	    out_k<-MASS::mvrnorm(n_snp,c(0,0),matrix(c(sk_2*1,sk_2*2*0.9,sk_2*2*0.9,sk_2*4),2))
 	    k1<-out_k[,1]
 	    k2<-out_k[,2]
@@ -143,7 +143,7 @@ MR-PROLLIM requires individual-level data as input. In these examples, we will g
 	  p1<-0.5
 	  p2<-0.5
 	  u1<-1
-	  s1_2<-0.08^2
+	  s1_2<-0.12^2
 	  rho<-0.9
 	  u2<-0
 	  
@@ -162,7 +162,7 @@ MR-PROLLIM requires individual-level data as input. In these examples, we will g
 	  
 	  if(T){
 	    px<-g2%*%rep(1,n_snp)+0.1*c+0.3*u10
-	    px<-exp(px-mean(px)-2)
+	    px<-exp(px-mean(px)-2.5)
 	    print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
 	    px[px>=1]<-1
 	    x<-rbinom(n,1,px)
