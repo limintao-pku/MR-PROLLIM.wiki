@@ -26,7 +26,7 @@ We recommend a two-step SNP selection procedure in MR-PROLLIM practice:
 
 ***
 ### Examples
-MR-PROLLIM requires individual-level data as input. In this example, we will generate simulated data.   
+MR-PROLLIM requires individual-level data as input. In these examples, we will generate simulated data.   
 
 	#prepare some functions
 	crt_MR_g<-function(n_snp,n_sample,p_minor){
@@ -189,13 +189,13 @@ We will start from an example where the exposure is continuous and all data are 
 	#The true effect (log RR) is 0.3
 	dat<-get_cont_data()
 
+	#The following code will implement the random-effects MR-PROLLIM algorithm.
 	#On Windows, set parallel_trace = T will open the CMD to print tracking messages. It relies on PowerShell.
 	#Please ensure that the PowerShell has been installed if you are using Windows. You may also set parallel_trace = F to disable these prints.
-	#Two cores will be used for parallel computation. You may increase the cores to accelerate the procedure. 
+	#Two cores will be used for parallel computation. You may increase the number of cores to accelerate the procedure. 
 	#Please keep an eye on the memory usage.
 	#The global_search procedure may take several minutes.
-	#The Wald P threshold is set to 1e-5 for simplicity. 
-	#The following code will implement the random-effects MR-PROLLIM algorithm.
+	#The Wald P threshold is set to 1e-5 for simplicity.
 	fit_p3<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
 	                      est_type="p3",p_snp=1e-5,
 	                      twosample_data=NULL,
