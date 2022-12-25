@@ -446,4 +446,17 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 	fit$sig_snp_loc[[1]]
 
 ### Notes
-MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using Rstudio server on linux, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of one of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One way to fix it is to reinstall R following the steps on the official website of R (not Rstudio  ;https://cloud.r-project.org/). You may need the sudo or root authority to do so. Or you may install an older version of R (https://cran.r-project.org/src/base/R-4/) and use the older version to run MR-PROLLIM.
+MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server** on linux, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of one of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One way to fix it is to reinstall R following the steps on the official website of R (not Rstudio  ;https://cloud.r-project.org/). You may need the sudo or root authority to do so. Or you may install an older version of R (https://cran.r-project.org/src/base/R-4/) and use the older version to run MR-PROLLIM.  
+  
+Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` or `calcu_fpr`.  
+  
+Abnormal case 1: MR-PROLLIM unexpectedly removes a large number of SNPs with **'NA_gradient'** warnings.  
+This may happen if some of the predicted probabilities are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases:  
+1. Remove unnecessary control variables. Variables that are strong but not likely to influence the validity of MR-PROLLIM (e.g., age) can be considered as unnecessary.  
+2. Discretize continuous control variables.  
+3. Change the forms of continuous control variables. For example, log(age) may be a more appropriate control variable for log-linear models than age.  
+4. Modify the extreme values of control variables.  
+
+Abnormal case 2: MR-PROLLIM outputs **positive infinities** as point and/or interval estimates.  
+This may happen for double log-linear models when the exposure effect is positively strong and the information is lacking for a precise causal inference.   
+Users may code the exposure inversely (e.g., 1 vs. 0 to 0 vs. 1) and manually transform the final results to avoid positive infinities. See our paper for more details.
