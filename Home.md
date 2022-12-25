@@ -28,7 +28,7 @@ We recommend a two-step SNP selection procedure in MR-PROLLIM practice:
 ### Examples
 MR-PROLLIM requires individual-level data as input. In these examples, we will generate simulated data.   
 
-	#prepare some functions
+	#prepare some functions for generating data
 	crt_MR_g<-function(n_snp,n_sample,p_minor){
 	  #this function generates genotype data
 	  p_minor<-rbind(p_minor)
@@ -183,7 +183,7 @@ MR-PROLLIM requires individual-level data as input. In these examples, we will g
 	  return(list(x=x,y=y,g=g,c=c))
 	}
 ***
-We will start from an example where the exposure is continuous and all data are measured in one sample.  
+We will start with an example where the exposure is continuous and all data are measured in one sample.  
 
 	set.seed(123)
 	#The true effect (log RR) is 0.3
@@ -192,6 +192,7 @@ We will start from an example where the exposure is continuous and all data are 
 	#The following code will implement the random-effects MR-PROLLIM algorithm.
 	#On Windows, set parallel_trace = T will open the CMD to print tracking messages. It relies on PowerShell.
 	#Please ensure that the PowerShell has been installed if you are using Windows. You may also set parallel_trace = F to disable these prints.
+	#On Linux or Mac, tracking messages are printed to the console.
 	#Two cores will be used for parallel computation. You may increase the number of cores to accelerate the procedure. 
 	#Please keep an eye on the memory usage.
 	#The global_search procedure may take several minutes.
@@ -446,7 +447,7 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 	fit$sig_snp_loc[[1]]
 
 ### Notes
-MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server** on linux, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of one of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One way to fix it is to reinstall R following the steps on the official website of R (not Rstudio  ;https://cloud.r-project.org/). You may need the sudo or root authority to do so. Or you may install an older version of R (https://cran.r-project.org/src/base/R-4/) and use the older version to run MR-PROLLIM.  
+MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server** on Linux, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of one of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One way to fix it is to reinstall R following the steps on the official website of R (not Rstudio  ;https://cloud.r-project.org/). You may need the sudo or root authority to do so. Or you may install an older version of R (https://cran.r-project.org/src/base/R-4/) and use the older version to run MR-PROLLIM.  
   
 Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` or `calcu_fpr`.  
   
