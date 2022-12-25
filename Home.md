@@ -444,7 +444,7 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 	                 p_cut=c(1e-5),cd_g_code=T,trinary_only=T,n_min_limit=100,
 	                 mc.cores=5,parallel_trace=T,dt=T,nlm=T)
 	summary(fit$p);hist(fit$p)
-	fit$sig_snp_loc[[1]]
+	fit$sig_snp[[1]]
 
 ### Notes
 MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server** on Linux, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of one of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One way to fix it is to reinstall R following the steps on the official website of R (not Rstudio  ;https://cloud.r-project.org/). You may need the sudo or root authority to do so. Or you may install an older version of R (https://cran.r-project.org/src/base/R-4/) and use the older version to run MR-PROLLIM.  
