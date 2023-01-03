@@ -28,7 +28,7 @@ We recommend a two-step SNP selection procedure in MR-PROLLIM practice:
 ### Examples
 MR-PROLLIM requires individual-level data as input. In these examples, we will generate simulated data.   
 
-	#prepare some functions for generating data
+	#Prepare some functions for generating data
 	crt_MR_g<-function(n_snp,n_sample,p_minor){
 	  #this function generates genotype data
 	  p_minor<-rbind(p_minor)
@@ -184,24 +184,28 @@ MR-PROLLIM requires individual-level data as input. In these examples, we will g
 	}
 ***
 We will start with an example where the exposure is continuous and all data are measured in one sample.  
+	
+	#The parallel package relies on L'Ecuyer-CMRG random number generator (RNG) to get reproducible results.
+	#MR-PROLLIM has been modified to produce reproducible results with other kinds, such as Mersenne-Twister.
+	set.seed(123,kind="L'Ecuyer-CMRG")
 
-	set.seed(123)
 	#The true effect (log RR) is 0.3
 	dat<-get_cont_data()
 
 	#The following code will implement the random-effects MR-PROLLIM algorithm.
 	#On Windows, set parallel_trace = T will open the CMD to print tracking messages. It relies on PowerShell.
-	#Please ensure that the PowerShell has been installed if you are using Windows. You may also set parallel_trace = F to disable these prints.
+	#Please ensure that PowerShell has been installed if you are using Windows. You may also set parallel_trace = F to disable these prints.
 	#On Linux or Mac, tracking messages are printed to the console.
 	#Two cores will be used for parallel computation. You may increase the number of cores to accelerate the procedure. 
 	#Please keep an eye on the memory usage.
-	#The global_search procedure may take several minutes.
+	#The global_search procedure may take several minutes. We set genoud_control$pop.size = 100 to shorten the running time.
+	#If you are conducting a formal analysis. We do not recommend to lower genoud_control$pop.size.
 	#The Wald P threshold is set to 1e-5 for simplicity.
 	fit_p3<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
 	                      est_type="p3",p_snp=1e-5,
 	                      twosample_data=NULL,
 	                      control_p3=list(n_snp_limit=50),
-	                      control_global_search=list(global_search=T))
+	                      control_global_search=list(global_search=T,genoud_control=list(pop.size=100)))
 	
 	#Get the result summaries
 	summary.mrp(fit_p3,sd(dat$x))
@@ -226,7 +230,7 @@ The next example corresponds to two-sample MR.
 
 	#generate two-sample data
 	#The true effect (log RR) is 0.3
-	set.seed(456)
+	set.seed(456,kind="L'Ecuyer-CMRG")
 	if(T){
 	  n<-30000
 	  n_snp<-100
@@ -354,7 +358,7 @@ The next example corresponds to two-sample MR.
 	                      est_type="p3",p_snp=1e-5,
 	                      twosample_data=list(g=g0,c=list(cbind(c0))),
 	                      control_p3=list(n_snp_limit=50),
-	                      control_global_search=list(global_search=T))
+	                      control_global_search=list(global_search=T,genoud_control=list(pop.size=100)))
 	summary.mrp(fit_p3,sd(x0))
 
 	fit_mmqr<-est_proc_cont(x=x0,y=y,g=g,c=list(cbind(c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
@@ -372,7 +376,7 @@ The next example corresponds to two-sample MR.
 ***
 The following example corresponds to binary exposure.  
 
-	set.seed(789)
+	set.seed(789,kind="L'Ecuyer-CMRG")
 	#The true effect (log RR) is 0.3
 	dat<-get_bi_data()
 
@@ -382,7 +386,7 @@ The following example corresponds to binary exposure.
 	fit_p3<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
 	                    est_type="p3",snp_exp_check=F,p_snp=1e-5,
 	                    control_p3=list(n_snp_limit=50),data_p3=dat_bi,
-	                    control_global_search=list(global_search=T))
+	                    control_global_search=list(global_search=T,genoud_control=list(pop.size=100)))
 	summary.mrp(fit_p3,1)
 
 	dat_bi2<-data_p32data_me_mo_q_re(data_p3=dat_bi,length_all=length(dat$x),p_cut=5e-8)
@@ -399,7 +403,7 @@ The following example corresponds to binary exposure.
 ***
 The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection.  
 
-	set.seed(123)
+	set.seed(123,kind="L'Ecuyer-CMRG")
 	n<-10000
 	x<-rnorm(n)
 	g<-crt_MR_g(1000,n,runif(1000,0.1,0.5))
@@ -412,7 +416,7 @@ The following example shows how to use the function `calcu_fpr`, which may help 
 	  se[i]<-sqrt(vcov(fit)[2,2])
 	}
 
-	#The function will automatically remove 8 SNPs because they do not satisfy n_min_limit
+	#The function will automatically remove 4 SNPs because they do not satisfy n_min_limit
 	fit<-calcu_fpr(p1=1e-3,p2=c(1e-5,1e-6,1e-7),summary_data=data.frame(snp=paste0("rs",1:1000),eff=eff,se=se),
 	               x=x,g=g,c=NULL,c_inherit=T,type="c",
 	               n_min_limit=100,
@@ -422,7 +426,7 @@ The following example shows how to use the function `calcu_fpr`, which may help 
 ***
 The following example shows how to use the function `get_sig_snp`, which may be useful if there are a large number of candidate SNPs before a formal MR analysis.
 
-	set.seed(456)
+	set.seed(456,kind="L'Ecuyer-CMRG")
 	n<-10000
 	g<-crt_MR_g(1000,n,runif(1000,0.1,0.5))
 	colnames(g)<-paste0("rs",1:1000)
@@ -432,14 +436,14 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 	c<-rnorm(n)
 
 	px<-g%*%k+0.2*c+0.5*u
-	px<-exp(px-mean(px)-2.5)
+	px<-exp(px-mean(px)-2.6)
 	print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
 	px[px>=1]<-1
 	x<-rbinom(n,1,px)
 	print(mean(x))
 
-	#One SNP will be recoded because the number of 2 is larger than the number of 0.
-	#Two SNPs will be removed because they do not satisfy n_min_limit.
+	#Five SNPs will be recoded because the number of 2 is larger than the number of 0.
+	#Five SNPs will be removed because they do not satisfy n_min_limit.
 	fit<-get_sig_snp(x=x,g=g,c=list(cbind(c)),c_inherit=T,type="b",bi_type="log",
 	                 p_cut=c(1e-5),cd_g_code=T,trinary_only=T,n_min_limit=100,
 	                 mc.cores=5,parallel_trace=T,dt=T,nlm=T)
@@ -447,9 +451,9 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 	fit$sig_snp[[1]]
 
 ### Notes
-MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server** on Linux, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of one of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One way to fix it is to reinstall R following the steps on the official website of R (not Rstudio  ;https://cloud.r-project.org/). You may need the sudo or root authority to do so. Or you may install an older version of R (https://cran.r-project.org/src/base/R-4/) and use the older version to run MR-PROLLIM.  
+MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server** on Linux, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of each of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One possible way to fix it is to reinstall R following the steps on the official website of R (not Rstudio; https://cloud.r-project.org/). You may need the sudo or root authority to do so. Or you may install an older version of R (https://cran.r-project.org/src/base/R-4/) and use the older version to run MR-PROLLIM.  
   
-Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` or `calcu_fpr`.  
+Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` and `calcu_fpr`.  
   
 Abnormal case 1: MR-PROLLIM unexpectedly removes a large number of SNPs with **'NA_gradient'** warnings.  
 This may happen if some of the predicted probabilities are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases:  
@@ -459,4 +463,4 @@ This may happen if some of the predicted probabilities are > 1, which is typical
 4. Modify the extreme values of control variables.  
   
 Abnormal case 2: MR-PROLLIM outputs **positive infinities** as point and/or interval estimates.  
-This may happen for double log-linear models when the exposure effect is positively strong and the information is lacking for a precise causal inference. Users may code the exposure inversely (e.g., 1 vs. 0 to 0 vs. 1) and manually transform the final results to avoid positive infinities. See our paper for more details.
+This may happen for double log-linear models when the exposure effect is positively strong and the information is lacking for a precise causal inference (or there are substantial deviations from the assumed model). Users may code the exposure inversely (e.g., 1 vs. 0 to 0 vs. 1) and manually transform the final results to avoid positive infinities. See our paper for more details.
