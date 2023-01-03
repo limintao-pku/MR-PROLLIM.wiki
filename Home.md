@@ -463,7 +463,7 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 	fit$sig_snp[[1]]
 
 ### Notes
-MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server on Linux**, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of each of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One possible way to fix it is to reinstall R following the steps on the official website of R (not Rstudio; https://cloud.r-project.org/ or https://cran.r-project.org/src/base/R-4/).
+MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server on Linux**, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of each of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One possible way to fix it is to reinstall R following the steps on the official website of R (not Rstudio; see https://cloud.r-project.org/ or https://cran.r-project.org/src/base/R-4/).
   
 Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` and `calcu_fpr`.  
   
