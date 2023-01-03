@@ -227,7 +227,12 @@ We will start with an example where the exposure is continuous and all data are 
 	summary.mrp(fit_p2,sd(dat$x))
 ![tutorial_1](https://user-images.githubusercontent.com/117837946/210408618-abfdb6ba-a615-46d6-aafa-2f1e35da290f.PNG)
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with Rstuido on Windows.  
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.29374577 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution. 
+  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.29374577 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
+  
+Random-effects MR-PROLLIM by default does not calculate the bootstrap standard errors. Therefore, there are NAs and NULL in the result summaries.  
+  
+In addition, MR-PROLLIM estimates p0 using SNPs that satisfy `p_snp`. If `p_snp` is set to a low value, zero-effect SNPs can hardly be included. Therefore, the estimate of p0 is generally accompanied by a relatively large sampling error, unless there are enough zero-effect SNPs. MR-PROLLIM with `control_p3$nome=F` needs to obtain posterior samples for SNPs that satisfy `p_snp`. The value of p0_hat should have little influence in this case.
 ***
 The next example corresponds to two-sample MR.  
 
@@ -403,10 +408,14 @@ The following example corresponds to binary exposure.
 	                    est_type="p2",snp_exp_check=F,p_snp=5e-8,
 	                    control_p12=list(stage1_simplification=T),data_p12=dat_bi3)
 	summary.mrp(fit_p2,1)
+![tutorial_2](https://user-images.githubusercontent.com/117837946/210414319-0e083005-f378-4f55-899f-e1901ee6384f.PNG)
+This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with Rstuido on Windows.  
+  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.13942015 is the standard error for 1-exp(-b1) but not b1, and 0.37884914 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
 ***
 The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection.  
 
-	set.seed(123,kind="L'Ecuyer-CMRG")
+	set.seed(20234,kind="L'Ecuyer-CMRG")
 	n<-10000
 	x<-rnorm(n)
 	g<-crt_MR_g(1000,n,runif(1000,0.1,0.5))
@@ -429,7 +438,7 @@ The following example shows how to use the function `calcu_fpr`, which may help 
 ***
 The following example shows how to use the function `get_sig_snp`, which may be useful if there are a large number of candidate SNPs before a formal MR analysis.
 
-	set.seed(456,kind="L'Ecuyer-CMRG")
+	set.seed(20235,kind="L'Ecuyer-CMRG")
 	n<-10000
 	g<-crt_MR_g(1000,n,runif(1000,0.1,0.5))
 	colnames(g)<-paste0("rs",1:1000)
