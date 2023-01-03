@@ -162,7 +162,7 @@ MR-PROLLIM requires individual-level data as input. In these examples, we will g
 	  
 	  if(T){
 	    px<-g2%*%rep(1,n_snp)+0.1*c+0.3*u10
-	    px<-exp(px-mean(px)-2.5)
+	    px<-exp(px-mean(px)-2.3)
 	    print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
 	    px[px>=1]<-1
 	    x<-rbinom(n,1,px)
@@ -187,7 +187,7 @@ We will start with an example where the exposure is continuous and all data are 
 	
 	#The parallel package relies on L'Ecuyer-CMRG random number generator (RNG) to get reproducible results.
 	#MR-PROLLIM has been modified to produce reproducible results with other kinds, such as Mersenne-Twister.
-	set.seed(123,kind="L'Ecuyer-CMRG")
+	set.seed(20231,kind="L'Ecuyer-CMRG")
 
 	#The true effect (log RR) is 0.3
 	dat<-get_cont_data()
@@ -225,12 +225,15 @@ We will start with an example where the exposure is continuous and all data are 
 	                      control_p12=list(stage1_simplification=T),
 	                      data_nohp=fit_mmqr$data_me_mo_q_re)
 	summary.mrp(fit_p2,sd(dat$x))
+![tutorial_1](https://user-images.githubusercontent.com/117837946/210408618-abfdb6ba-a615-46d6-aafa-2f1e35da290f.PNG)
+This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with Rstuido on Windows.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.29374577 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution. 
 ***
 The next example corresponds to two-sample MR.  
 
 	#generate two-sample data
 	#The true effect (log RR) is 0.3
-	set.seed(456,kind="L'Ecuyer-CMRG")
+	set.seed(20232,kind="L'Ecuyer-CMRG")
 	if(T){
 	  n<-30000
 	  n_snp<-100
@@ -376,7 +379,7 @@ The next example corresponds to two-sample MR.
 ***
 The following example corresponds to binary exposure.  
 
-	set.seed(789,kind="L'Ecuyer-CMRG")
+	set.seed(20233,kind="L'Ecuyer-CMRG")
 	#The true effect (log RR) is 0.3
 	dat<-get_bi_data()
 
