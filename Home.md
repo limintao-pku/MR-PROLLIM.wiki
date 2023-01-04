@@ -467,7 +467,7 @@ MR-PROLLIM relies on the `parallel` package to perform parallel computations. If
   
 Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` and `calcu_fpr`.  
   
-MR-PROLLIM may require a long time to obtain the results. We generally need to wait for 1~2 hours when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; implement all MR-PROLLIM algorithms) per trait pair on a Linux platform (20~30 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
+MR-PROLLIM may require a long time to obtain the results. We generally need to wait for 1-2 hours when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; implement all MR-PROLLIM algorithms) per trait pair on a Linux platform (20-30 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
   
 Abnormal case 1: MR-PROLLIM unexpectedly removes a large number of SNPs with **'NA_gradient'** warnings.  
 This may happen if some of the predicted probabilities are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases:  
