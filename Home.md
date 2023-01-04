@@ -187,7 +187,7 @@ We will start with an example where the exposure is continuous and all data are 
 	
 	#The parallel package relies on L'Ecuyer-CMRG random number generator (RNG) to get reproducible results.
 	#MR-PROLLIM has been modified to produce reproducible results with other kinds, such as Mersenne-Twister.
-	set.seed(20231,kind="L'Ecuyer-CMRG")
+	set.seed(100,kind="L'Ecuyer-CMRG")
 
 	#The true effect (log RR) is 0.3
 	dat<-get_cont_data()
@@ -225,10 +225,10 @@ We will start with an example where the exposure is continuous and all data are 
 	                      control_p12=list(stage1_simplification=T),
 	                      data_nohp=fit_mmqr$data_me_mo_q_re)
 	summary.mrp(fit_p2,sd(dat$x))
-![tutorial_1](https://user-images.githubusercontent.com/117837946/210408618-abfdb6ba-a615-46d6-aafa-2f1e35da290f.PNG)
+![tutorial_1](https://user-images.githubusercontent.com/117837946/210472945-5f1ccfe1-be38-433e-badb-5c165e3c5f94.PNG)
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with Rstuido on Windows.  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.29374577 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.687042872 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
   
 Random-effects MR-PROLLIM by default does not calculate the bootstrap standard errors. Therefore, there are NAs and NULL in the result summaries.  
   
@@ -238,7 +238,7 @@ The next example corresponds to two-sample MR.
 
 	#generate two-sample data
 	#The true effect (log RR) is 0.3
-	set.seed(20232,kind="L'Ecuyer-CMRG")
+	set.seed(200,kind="L'Ecuyer-CMRG")
 	if(T){
 	  n<-30000
 	  n_snp<-100
@@ -384,7 +384,7 @@ The next example corresponds to two-sample MR.
 ***
 The following example corresponds to binary exposure.  
 
-	set.seed(20233,kind="L'Ecuyer-CMRG")
+	set.seed(300,kind="L'Ecuyer-CMRG")
 	#The true effect (log RR) is 0.3
 	dat<-get_bi_data()
 
@@ -408,14 +408,14 @@ The following example corresponds to binary exposure.
 	                    est_type="p2",snp_exp_check=F,p_snp=5e-8,
 	                    control_p12=list(stage1_simplification=T),data_p12=dat_bi3)
 	summary.mrp(fit_p2,1)
-![tutorial_2](https://user-images.githubusercontent.com/117837946/210414319-0e083005-f378-4f55-899f-e1901ee6384f.PNG)
+![tutorial_2](https://user-images.githubusercontent.com/117837946/210473676-1675e12e-a311-4f6c-91e0-451b28d4dbdc.PNG)
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with Rstuido on Windows.  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.13942015 is the standard error for 1-exp(-b1) but not b1, and 0.37884914 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.13601010 is the standard error for 1-exp(-b1) but not b1, and 0.29109733 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
 ***
 The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection.  
 
-	set.seed(20234,kind="L'Ecuyer-CMRG")
+	set.seed(400,kind="L'Ecuyer-CMRG")
 	n<-10000
 	x<-rnorm(n)
 	g<-crt_MR_g(1000,n,runif(1000,0.1,0.5))
@@ -428,7 +428,7 @@ The following example shows how to use the function `calcu_fpr`, which may help 
 	  se[i]<-sqrt(vcov(fit)[2,2])
 	}
 
-	#The function will automatically remove 4 SNPs because they do not satisfy n_min_limit
+	#The function will automatically remove 3 SNPs because they do not satisfy n_min_limit
 	fit<-calcu_fpr(p1=1e-3,p2=c(1e-5,1e-6,1e-7),summary_data=data.frame(snp=paste0("rs",1:1000),eff=eff,se=se),
 	               x=x,g=g,c=NULL,c_inherit=T,type="c",
 	               n_min_limit=100,
@@ -438,7 +438,7 @@ The following example shows how to use the function `calcu_fpr`, which may help 
 ***
 The following example shows how to use the function `get_sig_snp`, which may be useful if there are a large number of candidate SNPs before a formal MR analysis.
 
-	set.seed(20235,kind="L'Ecuyer-CMRG")
+	set.seed(500,kind="L'Ecuyer-CMRG")
 	n<-10000
 	g<-crt_MR_g(1000,n,runif(1000,0.1,0.5))
 	colnames(g)<-paste0("rs",1:1000)
@@ -454,7 +454,7 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 	x<-rbinom(n,1,px)
 	print(mean(x))
 
-	#Five SNPs will be recoded because the number of 2 is larger than the number of 0.
+	#Six SNPs will be recoded because the number of 2 is larger than the number of 0.
 	#Five SNPs will be removed because they do not satisfy n_min_limit.
 	fit<-get_sig_snp(x=x,g=g,c=list(cbind(c)),c_inherit=T,type="b",bi_type="log",
 	                 p_cut=c(1e-5),cd_g_code=T,trinary_only=T,n_min_limit=100,
@@ -466,6 +466,8 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server on Linux**, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of each of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One possible way to fix it is to reinstall R following the steps on the official website of R (not Rstudio; see https://cloud.r-project.org/ or https://cran.r-project.org/src/base/R-4/).
   
 Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` and `calcu_fpr`.  
+  
+MR-PROLLIM may require a long time to obtain the results. We generally need to wait for 1~2 hours when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; implement all MR-PROLLIM algorithms) per trait pair on a Linux platform (20~30 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
   
 Abnormal case 1: MR-PROLLIM unexpectedly removes a large number of SNPs with **'NA_gradient'** warnings.  
 This may happen if some of the predicted probabilities are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases:  
