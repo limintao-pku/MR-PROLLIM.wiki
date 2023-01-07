@@ -385,7 +385,7 @@ The next example corresponds to two-sample MR.
 	                      control_p3=list(n_snp_limit=50),
 	                      control_global_search=list(global_search=T,genoud_control=list(pop.size=100)))
 	summary.mrp(fit_p3,sd(x0))
-        plot.mrp.p3(fit_p3,interactive=F)
+	plot.mrp.p3(fit_p3,interactive=F)
 
 	fit_mmqr<-est_proc_cont(x=x0,y=y,g=g,c=list(cbind(c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
 	                        est_type="me_mo_q_re",p_snp=5e-8,
@@ -414,7 +414,7 @@ The following example corresponds to binary exposure.
 	                    control_p3=list(n_snp_limit=50),data_p3=dat_bi,
 	                    control_global_search=list(global_search=T,genoud_control=list(pop.size=100)))
 	summary.mrp(fit_p3,1)
-        plot.mrp.p3(fit_p3,interactive=F)
+	plot.mrp.p3(fit_p3,interactive=F)
 
 	dat_bi2<-data_p32data_me_mo_q_re(data_p3=dat_bi,length_all=length(dat$x),p_cut=5e-8)
 	fit_mmqr<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
