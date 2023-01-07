@@ -210,14 +210,14 @@ We will start with an example where the exposure is continuous and all data are 
 	#Get the result summaries
 	summary.mrp(fit_p3,sd(dat$x))
 	#Get the classification plots based on estimated posterior probabilities
-        plot.mrp.p3(fit_p3,cluster_type=3,
-            	    control_plot1=list(xlim=c(-0.1,0.1),ylim=c(-0.4,0.4),yaxt="n"),
-            	    exp1=expression(axis(side=2,at=seq(-0.4,0.4,0.1),labels=format(seq(-0.4,0.4,0.1),digits=1))),
-            	    control_plot2=list(xlim=c(-0.2,0.2),ylim=c(-0.8,0.8),yaxt="n"),
-            	    exp2=expression(axis(side=2,at=seq(-0.8,0.8,0.2),labels=format(seq(-0.8,0.8,0.2),digits=1))),
-            	    control_legend=list(title_cex=1,t_y_adj=-1),
-            	    interactive=F)
-        #If you have installed ggplot2 and plotly, you can try plot.mrp.p3(fit_p3,interactive=T) to produce interactive plots.
+	plot.mrp.p3(fit_p3,cluster_type=3,
+	            control_plot1=list(xlim=c(-0.1,0.1),ylim=c(-0.4,0.4),yaxt="n"),
+	            exp1=expression(axis(side=2,at=seq(-0.4,0.4,0.1),labels=format(seq(-0.4,0.4,0.1),digits=1))),
+	            control_plot2=list(xlim=c(-0.2,0.2),ylim=c(-0.8,0.8),yaxt="n"),
+	            exp2=expression(axis(side=2,at=seq(-0.8,0.8,0.2),labels=format(seq(-0.8,0.8,0.2),digits=1))),
+	            control_legend=list(title_cex=1,t_y_adj=-1),
+	            interactive=F)
+	#If you have installed ggplot2 and plotly, you can try plot.mrp.p3(fit_p3,interactive=T) to produce interactive plots.
 
 	#The following code will implement the MR-PROLLIM classic algorithms.
 	fit_mmqr<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
@@ -234,7 +234,7 @@ We will start with an example where the exposure is continuous and all data are 
 	                      control_p12=list(stage1_simplification=T),
 	                      data_nohp=fit_mmqr$data_me_mo_q_re)
 	summary.mrp(fit_p2,sd(dat$x))
-![tutorial_1](https://user-images.githubusercontent.com/117837946/210472945-5f1ccfe1-be38-433e-badb-5c165e3c5f94.PNG)
+![tutorial_1](https://user-images.githubusercontent.com/117837946/210472945-5f1ccfe1-be38-433e-badb-5c165e3c5f94.PNG)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with Rstuido on Windows.  
   
 Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.687042872 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
@@ -243,10 +243,10 @@ Random-effects MR-PROLLIM by default does not calculate the bootstrap standard e
   
 In addition, MR-PROLLIM estimates p0 using SNPs that satisfy `p_snp`. If `p_snp` is set to a low value, zero-effect SNPs can hardly be included. Therefore, the estimate of p0 is generally accompanied by a relatively large sampling error, unless there are enough zero-effect SNPs. MR-PROLLIM with `control_p3$nome=F` needs to obtain posterior samples for SNPs that satisfy `p_snp`. The value of p0_hat should have little influence in this case.  
   
-![plot mrp p3_tutorial1](https://user-images.githubusercontent.com/117837946/211164121-378ff56b-537f-4cec-88b3-c22548f0dfcf.png)
+![plot mrp p3_tutorial1](https://user-images.githubusercontent.com/117837946/211164121-378ff56b-537f-4cec-88b3-c22548f0dfcf.png)  
 Above are the classification plots for random-effects MR-PROLLIM. See our paper for more details about these figures.  
   
-![plot mrp p3_tutorial2](https://user-images.githubusercontent.com/117837946/211164265-beb3f093-bb22-4ae1-9ea3-7f9ac83ffadd.png)
+![plot mrp p3_tutorial2](https://user-images.githubusercontent.com/117837946/211164265-beb3f093-bb22-4ae1-9ea3-7f9ac83ffadd.png)  
 Above are the interactive versions of the classification plots. They may help users quickly locate which SNPs are highly likely to have pleiotropic effects or which SNPs are relatively ambiguous.  
   
 Users may also create their own classification plots with the data returned by `plot.mrp.p3(fit_p3,obj_name="plot_data")`, where an R object named "plot_data" will be saved into the global environment.  
@@ -427,7 +427,7 @@ The following example corresponds to binary exposure.
 	                    est_type="p2",snp_exp_check=F,p_snp=5e-8,
 	                    control_p12=list(stage1_simplification=T),data_p12=dat_bi3)
 	summary.mrp(fit_p2,1)
-![tutorial_2](https://user-images.githubusercontent.com/117837946/210473676-1675e12e-a311-4f6c-91e0-451b28d4dbdc.PNG)
+![tutorial_2](https://user-images.githubusercontent.com/117837946/210473676-1675e12e-a311-4f6c-91e0-451b28d4dbdc.PNG)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with Rstuido on Windows.  
   
 Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.13601010 is the standard error for 1-exp(-b1) but not b1, and 0.29109733 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
