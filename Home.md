@@ -209,14 +209,14 @@ We will start with an example where the exposure is continuous and all data are 
 	
 	#Get the result summaries
 	summary.mrp(fit_p3,sd(dat$x))
-        #Get the classification plots based on estimated posterior probabilities
+	#Get the classification plots based on estimated posterior probabilities
         plot.mrp.p3(fit_p3,cluster_type=3,
-                    control_plot1=list(xlim=c(-0.1,0.1),ylim=c(-0.4,0.4),yaxt="n"),
-                    exp1=expression(axis(side=2,at=seq(-0.4,0.4,0.1),labels=format(seq(-0.4,0.4,0.1),digits=1))),
-                    control_plot2=list(xlim=c(-0.2,0.2),ylim=c(-0.8,0.8),yaxt="n"),
-                    exp2=expression(axis(side=2,at=seq(-0.8,0.8,0.2),labels=format(seq(-0.8,0.8,0.2),digits=1))),
-                    control_legend=list(title_cex=1,t_y_adj=-1),
-                    interactive=F)
+            	    control_plot1=list(xlim=c(-0.1,0.1),ylim=c(-0.4,0.4),yaxt="n"),
+            	    exp1=expression(axis(side=2,at=seq(-0.4,0.4,0.1),labels=format(seq(-0.4,0.4,0.1),digits=1))),
+            	    control_plot2=list(xlim=c(-0.2,0.2),ylim=c(-0.8,0.8),yaxt="n"),
+            	    exp2=expression(axis(side=2,at=seq(-0.8,0.8,0.2),labels=format(seq(-0.8,0.8,0.2),digits=1))),
+            	    control_legend=list(title_cex=1,t_y_adj=-1),
+            	    interactive=F)
         #If you have installed ggplot2 and plotly, you can try plot.mrp.p3(fit_p3,interactive=T) to produce interactive plots.
 
 	#The following code will implement the MR-PROLLIM classic algorithms.
