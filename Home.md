@@ -209,6 +209,15 @@ We will start with an example where the exposure is continuous and all data are 
 	
 	#Get the result summaries
 	summary.mrp(fit_p3,sd(dat$x))
+        #Get the classification plots based on estimated posterior probabilities
+        plot.mrp.p3(fit_p3,cluster_type=3,
+                    control_plot1=list(xlim=c(-0.1,0.1),ylim=c(-0.4,0.4),yaxt="n"),
+                    exp1=expression(axis(side=2,at=seq(-0.4,0.4,0.1),labels=format(seq(-0.4,0.4,0.1),digits=1))),
+                    control_plot2=list(xlim=c(-0.2,0.2),ylim=c(-0.8,0.8),yaxt="n"),
+                    exp2=expression(axis(side=2,at=seq(-0.8,0.8,0.2),labels=format(seq(-0.8,0.8,0.2),digits=1))),
+                    control_legend=list(title_cex=1,t_y_adj=-1),
+                    interactive=F)
+        #If you have installed ggplot2 and plotly, you can try plot.mrp.p3(fit_p3,interactive=T) to produce interactive plots.
 
 	#The following code will implement the MR-PROLLIM classic algorithms.
 	fit_mmqr<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
@@ -232,7 +241,13 @@ Note that the `se_asy_norm` column contains asymptotic standard errors for trans
   
 Random-effects MR-PROLLIM by default does not calculate the bootstrap standard errors. Therefore, there are NAs and NULL in the result summaries.  
   
-In addition, MR-PROLLIM estimates p0 using SNPs that satisfy `p_snp`. If `p_snp` is set to a low value, zero-effect SNPs can hardly be included. Therefore, the estimate of p0 is generally accompanied by a relatively large sampling error, unless there are enough zero-effect SNPs. MR-PROLLIM with `control_p3$nome=F` needs to obtain posterior samples for SNPs that satisfy `p_snp`. The value of p0_hat should have little influence in this case.
+In addition, MR-PROLLIM estimates p0 using SNPs that satisfy `p_snp`. If `p_snp` is set to a low value, zero-effect SNPs can hardly be included. Therefore, the estimate of p0 is generally accompanied by a relatively large sampling error, unless there are enough zero-effect SNPs. MR-PROLLIM with `control_p3$nome=F` needs to obtain posterior samples for SNPs that satisfy `p_snp`. The value of p0_hat should have little influence in this case.  
+  
+![plot mrp p3_tutorial1](https://user-images.githubusercontent.com/117837946/211164121-378ff56b-537f-4cec-88b3-c22548f0dfcf.png)
+Above are the classification plots for random-effects MR-PROLLIM. See our paper for more details about these figures.  
+  
+![plot mrp p3_tutorial2](https://user-images.githubusercontent.com/117837946/211164265-beb3f093-bb22-4ae1-9ea3-7f9ac83ffadd.png)
+Above are the interactive versions of the classification plots. They may help users quickly locate which SNPs are highly likely to have pleiotropic effects or which SNPs are relatively ambiguous.  
 ***
 The next example corresponds to two-sample MR.  
 
@@ -368,6 +383,7 @@ The next example corresponds to two-sample MR.
 	                      control_p3=list(n_snp_limit=50),
 	                      control_global_search=list(global_search=T,genoud_control=list(pop.size=100)))
 	summary.mrp(fit_p3,sd(x0))
+        plot.mrp.p3(fit_p3,interactive=F)
 
 	fit_mmqr<-est_proc_cont(x=x0,y=y,g=g,c=list(cbind(c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
 	                        est_type="me_mo_q_re",p_snp=5e-8,
@@ -396,6 +412,7 @@ The following example corresponds to binary exposure.
 	                    control_p3=list(n_snp_limit=50),data_p3=dat_bi,
 	                    control_global_search=list(global_search=T,genoud_control=list(pop.size=100)))
 	summary.mrp(fit_p3,1)
+        plot.mrp.p3(fit_p3,interactive=F)
 
 	dat_bi2<-data_p32data_me_mo_q_re(data_p3=dat_bi,length_all=length(dat$x),p_cut=5e-8)
 	fit_mmqr<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
