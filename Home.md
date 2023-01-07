@@ -248,6 +248,8 @@ Above are the classification plots for random-effects MR-PROLLIM. See our paper 
   
 ![plot mrp p3_tutorial2](https://user-images.githubusercontent.com/117837946/211164265-beb3f093-bb22-4ae1-9ea3-7f9ac83ffadd.png)
 Above are the interactive versions of the classification plots. They may help users quickly locate which SNPs are highly likely to have pleiotropic effects or which SNPs are relatively ambiguous.  
+  
+Users may also create their own classification plots with the data returned by `plot.mrp.p3(fit_p3,obj_name="plot_data")`, where an R object named "plot_data" will be saved into the global environment.  
 ***
 The next example corresponds to two-sample MR.  
 
