@@ -406,6 +406,10 @@ The following example corresponds to binary exposure.
 	#The true effect (log RR) is 0.3
 	dat<-get_bi_data()
 
+	#snp_exp_check is by default set to T. This argument controls whether to check the SNP-exposure effects according to p_snp for other
+	#estimating procedures (p1, p2, and me_mo_q_re). Note that random-effects MR-PROLLIM (p3) always calculates the SNP-exposure effects
+	#unless data_p3_k, data_p3, or data_p3_opt is provided. We set snp_exp_check=F here for me_mo_q_re and p2 because data_p32data_me_mo_q_re
+	#and data_p32data_p12 have already conducted the SNP selection. Setting snp_exp_check=F here avoids repeated tasks and saves a lot of time.
 	dat_bi<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=5,parallel_trace=T,
 	                    est_type="p3",snp_exp_check=F,p_snp=1e-5,
 	                    control_p3=list(n_snp_limit=50,inspect_data_p3=T))
