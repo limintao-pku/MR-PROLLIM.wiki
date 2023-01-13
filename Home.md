@@ -212,9 +212,9 @@ We will start with an example where the exposure is continuous and all data are 
 	#Get the classification plots based on estimated posterior probabilities
 	plot.mrp.p3(fit_p3,cluster_type=3,
 	            control_plot1=list(xlim=c(-0.1,0.1),ylim=c(-0.4,0.4),yaxt="n"),
-	            exp1=expression(axis(side=2,at=seq(-0.4,0.4,0.1),labels=format(seq(-0.4,0.4,0.1),digits=1))),
+	            expr1=expression(axis(side=2,at=seq(-0.4,0.4,0.1),labels=format(seq(-0.4,0.4,0.1),digits=1))),
 	            control_plot2=list(xlim=c(-0.2,0.2),ylim=c(-0.8,0.8),yaxt="n"),
-	            exp2=expression(axis(side=2,at=seq(-0.8,0.8,0.2),labels=format(seq(-0.8,0.8,0.2),digits=1))),
+	            expr2=expression(axis(side=2,at=seq(-0.8,0.8,0.2),labels=format(seq(-0.8,0.8,0.2),digits=1))),
 	            control_legend=list(title_cex=1,t_y_adj=-1),
 	            interactive=F)
 	#If you have installed ggplot2 and plotly, you can try plot.mrp.p3(fit_p3,interactive=T) to produce interactive plots.
@@ -485,12 +485,13 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 	summary(fit$p);hist(fit$p)
 	fit$sig_snp[[1]]
 
+***
 ### Notes
 MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server on Linux**, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of each of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One possible way to fix it is to reinstall R following the steps on the official website of R (not Rstudio; see https://cloud.r-project.org/ or https://cran.r-project.org/src/base/R-4/).
   
 Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` and `calcu_fpr`.  
   
-MR-PROLLIM may require a long time to obtain the results. We generally need to wait for 1-2 hours when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; implement all MR-PROLLIM algorithms) per trait pair on a Linux platform (20-30 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
+MR-PROLLIM may require a long time to obtain the results. We generally need to wait for **1-2 hours** when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; implement all MR-PROLLIM algorithms) per trait pair on a Linux platform (20-32 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
   
 Abnormal case 1: MR-PROLLIM unexpectedly removes a large number of SNPs with **'NA_gradient'** warnings.  
 This may happen if some of the predicted probabilities are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases:  
@@ -500,4 +501,10 @@ This may happen if some of the predicted probabilities are > 1, which is typical
 4. Modify the extreme values of control variables.  
   
 Abnormal case 2: MR-PROLLIM outputs **positive infinities** as point and/or interval estimates.  
-This may happen for double log-linear models when the exposure effect is positively strong and the information is lacking for a precise causal inference (or there are substantial deviations from the assumed model). Users may code the exposure inversely (e.g., 1 vs. 0 to 0 vs. 1) and manually transform the final results to avoid positive infinities. See our paper for more details.
+This may happen for double log-linear models when the exposure effect is positively strong and the information is lacking for a precise causal inference (or there are substantial deviations from the assumed model). Users may code the exposure inversely (e.g., 1 vs. 0 to 0 vs. 1) and manually transform the final results to avoid positive infinities. See our paper for more details.  
+
+***
+### Contact us
+Please contact us via email at mintaoli_pku@163.com for queries, bug reports, or suggestions about this package.  
+Contact the first author (Mintao Li) at limintao@pku.edu.cn.  
+Contact the corresponding author (Professor Jinzhu Jia) at jzjia@pku.edu.cn.
