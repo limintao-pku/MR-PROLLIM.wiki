@@ -4,7 +4,7 @@ MR-PROLLIM is an R package that implements the MR-PROLLIM algorithms.
 
 Mendelian randomization (MR) is a statistical technique that uses genetic variants as instrumental variables (IVs) to infer causality between traits. In dealing with a binary outcome, there are two challenging barriers on the way towards a valid MR analysis. The first one is the inconsistency of the traditional ratio estimator. Briefly, this estimator is consistent for neither the conditional logarithmic odds ratio (OR) defined by a logistic regression nor the population-averaged one given by an ideal randomized controlled trial (RCT). The second barrier, which may cause substantial distortions to MR results, is the potential horizontal pleiotropy of SNPs.  
 
-MR-PROLLIM aims to surmount both the barriers. It adopts Pleiotropy-RObust Log-LInear Model (PROLLIM) to parameterize the associations between traits and uses risk ratio (RR), a collapsible effect measure, to define the causality. MR-PROLLIM currently consists of three different method series, of which two are novel and named as random-effects and fixed-effects MR-PROLLIM, respectively. The third method series is a collection of classic outlier-robust MR algorithms, including the weighted median, weighted mode, _Q_ statistic-based outlier removal, and additive random-effects combination. These classic algorithms are adapted to fit the log-linear models. MR-PROLLIM also accounts for the format of the exposure. It currently supports continuous and binary exposures.  
+MR-PROLLIM aims to surmount both the barriers. It adopts Pleiotropy-RObust Log-LInear Model (PROLLIM) to parameterize the associations between traits and uses risk ratio (RR), a collapsible effect measure, to define the causality. MR-PROLLIM currently consists of three different method series, of which two are novel and named as random-effects and fixed-effects MR-PROLLIM, respectively. The third method series is a collection of classical outlier-robust MR algorithms, including the weighted median, weighted mode, _Q_ statistic-based outlier removal, and additive random-effects combination. These classical algorithms are adapted to fit the log-linear models. MR-PROLLIM also accounts for the format of the exposure. It currently supports continuous and binary exposures.  
 
 MR-PROLLIM relies on maximum likelihood estimation (MLE) and requires **individual-level data**. For binary exposure, the data should be measured in one sample. For continuous exposure, the data can be measured in one sample or two independent samples.  
 
@@ -219,7 +219,7 @@ We will start with an example where the exposure is continuous and all data are 
 	            interactive=F)
 	#If you have installed ggplot2 and plotly, you can try plot.mrp.p3(fit_p3,interactive=T) to produce interactive plots.
 
-	#The following code will implement the MR-PROLLIM classic algorithms.
+	#The following code will implement the MR-PROLLIM classical algorithms.
 	fit_mmqr<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
 	                        est_type="me_mo_q_re",p_snp=5e-8,
 	                        twosample_data=NULL,
@@ -491,7 +491,7 @@ MR-PROLLIM relies on the `parallel` package to perform parallel computations. If
   
 Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` and `calcu_fpr`.  
   
-MR-PROLLIM may require a long time to obtain the results. We generally need to wait for **1-2 hours** when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; implement all MR-PROLLIM algorithms) per trait pair on a Linux platform (20-32 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
+MR-PROLLIM may require a long time to obtain the results. We generally need to wait for **1-2 hours** when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; about 12 control variables; implement all MR-PROLLIM algorithms) per trait pair on a Linux platform (20-32 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
   
 Abnormal case 1: MR-PROLLIM unexpectedly removes a large number of SNPs with **'NA_gradient'** warnings.  
 This may happen if some of the predicted probabilities are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases:  
