@@ -6,7 +6,7 @@ Mendelian randomization (MR) is a statistical technique that uses genetic varian
 
 MR-PROLLIM aims to surmount both the barriers. It adopts Pleiotropy-RObust Log-LInear Model (PROLLIM) to parameterize the associations between traits and uses risk ratio (RR), a collapsible effect measure, to define the causality. MR-PROLLIM currently consists of three different method series, of which two are novel and named as random-effects and fixed-effects MR-PROLLIM, respectively. The third method series is a collection of classical outlier-robust MR algorithms, including the weighted median, weighted mode, _Q_ statistic-based outlier removal, and additive random-effects combination. These classical algorithms are adapted to fit the log-linear models. MR-PROLLIM also accounts for the format of the exposure. It currently supports continuous and binary exposures.  
 
-MR-PROLLIM relies on maximum likelihood estimation (MLE) and requires **individual-level data**. For binary exposure, the data should be measured in one sample. For continuous exposure, the data can be measured in one sample or two independent samples.  
+MR-PROLLIM relies on maximum likelihood estimation (MLE) and requires **individual-level data**. For binary exposures, the data should be measured in one sample. For continuous exposures, the data can be measured in one sample or two independent samples.  
 
 ***
 ### Installation
@@ -18,7 +18,7 @@ Use `library(MRprollim)` to load the package.
 
 ***
 ### Flowchart for using MR-PROLLIM
-![Flowchart for MR-PROLLIM package](https://user-images.githubusercontent.com/117837946/208683660-b53ac2b8-73be-4fb0-91a0-289425a57fd3.jpg)
+![Flowchart for MR-PROLLIM package2](https://user-images.githubusercontent.com/117837946/219939658-33a716bf-7ded-41c8-a2f6-1d5472b282e5.png)
 We recommend a two-step SNP selection procedure in MR-PROLLIM practice:  
 1. First-step SNP selection: Obtain a group of candidate SNPs according to external GWAS summary data. These candidates are significant and nominally independent (e.g., LD _r_<sup>2</sup> < 0.05). The first-step _P_ threshold may be set loosely to include a few thousand candidate SNPs.
 
