@@ -26,7 +26,7 @@ We recommend a two-step SNP selection procedure in MR-PROLLIM practice:
 
 ***
 ### Examples
-MR-PROLLIM requires individual-level data as input. In these examples, we will generate simulated data.   
+MR-PROLLIM requires individual-level data as input. For examples in this section, we will generate artificial data using the following functions.   
 
 	#Prepare some functions for generating data
 	crt_MR_g<-function(n_snp,n_sample,p_minor){
@@ -234,22 +234,22 @@ We will start with an example where the exposure is continuous and all data are 
 	                      control_p12=list(stage1_simplification=T),
 	                      data_nohp=fit_mmqr$data_me_mo_q_re)
 	summary.mrp(fit_p2,sd(dat$x))
-![tutorial_1](https://user-images.githubusercontent.com/117837946/210472945-5f1ccfe1-be38-433e-badb-5c165e3c5f94.PNG)  
+![tutorial_result1](https://user-images.githubusercontent.com/117837946/220236728-9d6174fc-e044-4d05-8204-e12991e2cc8f.PNG)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with Rstuido on Windows.  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.687042872 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.661205440 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
   
-Random-effects MR-PROLLIM by default does not calculate the bootstrap standard errors. Therefore, there are NAs and NULL in the result summaries.  
+Random-effects MR-PROLLIM by default does not calculate the bootstrap standard errors. Therefore, there are NAs and NULL in the result summaries. `$message` here should contain diagnostic messages if abnormal conditions are detected.
   
 In addition, MR-PROLLIM estimates p0 using SNPs that satisfy `p_snp`. If `p_snp` is set to a low value, zero-effect SNPs can hardly be included. Therefore, the estimate of p0 is generally accompanied by a relatively large sampling error, unless there are enough zero-effect SNPs. MR-PROLLIM with `control_p3$nome=F` needs to obtain posterior samples for SNPs that satisfy `p_snp`. The value of p0_hat should have little influence in this case.  
   
-![plot mrp p3_tutorial1](https://user-images.githubusercontent.com/117837946/211164121-378ff56b-537f-4cec-88b3-c22548f0dfcf.png)  
+![tutorial_plot1 2](https://user-images.githubusercontent.com/117837946/220238043-7dd716fe-cad6-48aa-b7e2-27b1a72916ed.png)   
 Above are the classification plots for random-effects MR-PROLLIM. See our paper for more details about these figures.  
   
-![plot mrp p3_tutorial2](https://user-images.githubusercontent.com/117837946/211164265-beb3f093-bb22-4ae1-9ea3-7f9ac83ffadd.png)  
+![tutorial_plot2 2](https://user-images.githubusercontent.com/117837946/220238118-1f85b44b-8569-4a06-8e43-48f3b2e5b15d.png)   
 Above are the interactive versions of the classification plots. They may help users quickly locate which SNPs are highly likely to have pleiotropic effects or which SNPs are relatively ambiguous.  
   
-Users may also create their own classification plots with the data returned by `plot.mrp.p3(fit_p3,obj_name="plot_data")`, where an R object named "plot_data" will be saved into the global environment.  
+Users may also create their own classification plots with the data returned by `plot.mrp.p3(fit_p3,obj_name="plot_data")`, which will create an R object named "plot_data" in the global environment.  
 ***
 The next example corresponds to two-sample MR.  
 
@@ -487,7 +487,7 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 
 ***
 ### Notes
-MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **Rstudio server on Linux**, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of each of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One possible way to fix it is to reinstall R following the steps on the official website of R (not Rstudio; see https://cloud.r-project.org/ or https://cran.r-project.org/src/base/R-4/).
+MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **RStudio server on Linux**, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of each of your processes is expected to be close to 100%. If it is much more than 100%, the parallel computation may be inefficient. One possible way to fix it is to reinstall R following the steps on the official website of R (not RStudio; see https://cloud.r-project.org/ or https://cran.r-project.org/src/base/R-4/).
   
 Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` and `calcu_fpr`.  
   
