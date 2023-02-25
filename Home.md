@@ -436,7 +436,7 @@ This screenshot shows the printed messages and result summaries of random-effect
   
 Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.10455850 is the standard error for 1-exp(-b1) but not b1, and 0.31390580 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
 ***
-The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection.  
+The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection. There are several other recommendations about setting the threshold in **Supplementary Table 8** of our paper, though they may not be as important as controlling for the type I error.  
 
 	set.seed(400,kind="L'Ecuyer-CMRG")
 	n<-10000
