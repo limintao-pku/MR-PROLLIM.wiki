@@ -497,34 +497,42 @@ MR-PROLLIM may require a relatively long time to obtain the results. We generall
 ***
 ### Deal with abnormal cases  
 **Abnormal case 1**: MR-PROLLIM unexpectedly removes a large number of SNPs with 'NA_gradient' warnings.  
-This may happen if some of the predicted probabilities of a log-linear regression are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases:  
+  
+This may happen if some of the predicted probabilities of a log-linear regression are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases (see **Supplementary Note, Section SN5** of our paper for more details):  
 1. Remove unnecessary control variables. Variables that are strong but not likely to influence the validity of MR-PROLLIM (e.g., age) can be considered as unnecessary.  
 2. Discretize continuous control variables.  
 3. Change the forms of continuous control variables. For example, log(age) may be a more appropriate control variable than age for log-linear models.  
 4. Modify the extreme values of control variables.  
-See Supplementary Note, Section SN5 of our paper for more details.  
+  
   
 **Abnormal case 2**: summary.mrp says that s1_hat may be too small.  
+  
 If s1 = 0, the causal parameter is unidentifiable. In this case, we recommend users fit the Egger or intercept model.  
 To refit the data with an alternative random-effects MR-PROLLIM model, users can use the `data_remp2data_p3_opt` function to transform fit_p3 to data_p3_opt and input data_p3_opt to the main estimating function of MR-PROLLIM.  
 1. Let MR-PROLLIM automatically decide which model to use: `control_p3 = list(p1_sp=1, p2_sp=0, r_sp=NULL, model_u2=T, Egger="auto")`  
 2. Fit the Egger model: `control_p3 = list(p1_sp=1, p2_sp=0, r_sp=NULL, model_u2=T, Egger=T)`  
 3. Fit the intercept model: `control_p3 = list(p1_sp=1, p2_sp=0, r_sp=NULL, model_u2=T, Egger=F)`  
   
+  
 **Abnormal case 3**: summary.mrp says that a large p1_hat*p2_hat is detected.  
-A large p1_hat*p2_hat means a large information loss for the causal inference. Users are recommended to judge whether the current model is appropriate. See Supplementary Note, Section SN8 for more details.
+  
+A large p1_hat*p2_hat means a large information loss for the causal inference. Users are recommended to judge whether the current model is appropriate. See **Supplementary Note, Section SN8** for more details.  
 1. The heterogeneity _P_ can be derived from Procedure 'me_mo_q_re' with the same final SNPs. The results are stored in `fit_mmqr$heterogeneity_test`.    
 2. Fit the reduced model: `control_p3 = list(p1_sp=NULL, p2_sp=1, r_sp=NULL, model_u2=T)`  
 3. Fit the zero-correlation model: `control_p3 = list(p1_sp=NULL, p2_sp=0, r_sp=NULL, model_u2=T)`  
-
+  
+  
 **Abnormal case 4**: MR-PROLLIM outputs positive infinities as point and/or interval estimates.  
-This may happen in double log-linear models when the exposure effect is strong and positive, and the information is relatively lacking for a precise causal inference (or there are substantial deviations from the model assumptions). Users may code the binary exposure inversely (i.e., change the reference level) and manually transform the final results backward to avoid positive infinities. See Supplementary Note, Section SN11 for more details.  
+  
+This may happen in double log-linear models when the exposure effect is strong and positive, and the information is relatively lacking for a precise causal inference (or there are substantial deviations from the model assumptions). Users may code the binary exposure inversely (i.e., change the reference level) and manually transform the final results backward to avoid positive infinities. See **Supplementary Note, Section SN11** for more details.  
 1. This function will transform b1 backward: `rev_b1<-function(b1_est,lower,upper){c(b1_est=-b1_est,lower=-upper,upper=-lower)}`  
 2. Note that if the recoded version also outputs infinities, the transformed RR will be zero. For example, if b1 = -0.51 (-1.62, Inf), the transformed RR will be 1.67 (0.00, 5.05).  
-
+  
+  
 **Abnormal case 5**: MR-PROLLIM assuming double log-linear models outputs an extremely large estimate of b1.  
+  
 Random-effects MR-PROLLIM by default carries out an optimization on b1 but not 1-exp(-b1). If the global optimum of 1-exp(-b1) is > 1, an extremely large estimate of b1 (e.g., > 10) may be produced. Users are recommended to set `control_p3$t_b1 = T` to obtain more precise P values, but the resultant b1_hat will become infinity.
-
+  
 ***
 ### Contact us
 Please contact us via email at mintaoli_pku@163.com for queries, bug reports, or suggestions about this package.  
