@@ -546,8 +546,7 @@ To double check the SNPs used to construct the first-stage fixed-effects MR-PROL
 If some of the SNPs are believed to be bias-introducing, they can be removed before put into MR-PROLLIM. Alternative ways include:  
 1. Loosen some of the SNP selection criteria to enlarge the number of suitable SNPs, which may help dilute the impacts of abnormal SNPs.  
 2. Apply stricter criteria to the removal of likely pleiotropic SNPs. For example, increase `control_p12$p2_hp_p` in `est_proc_cont` or `control_p12$p2_cut/p2_cut2` in `est_proc_bi` to 0.1 (default is 0.05).  
-3. Disable the outlier removal procedure (set `control_p12$outlier_detect = F`).  
-4. Apply stricter criteria to indirect HP tests (e.g., set `control_p12$adj_m` to 'bonferroni'), which can reduce the influence of the first-stage estimator.  
+3. Disable the outlier removal procedure (set `control_p12$outlier_detect = F`).   
   
 ***
 ### Contact us
