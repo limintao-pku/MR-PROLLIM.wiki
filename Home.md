@@ -536,17 +536,17 @@ Random-effects MR-PROLLIM by default carries out an optimization on b1 but not 1
   
 **Abnormal case 6**: There are no suitable SNPs for fixed-effects MR-PROLLIM or fixed-effects MR-PROLLIM (with first-stage simplification) seems to use pleiotropic SNPs as valid IVs.  
   
-If fixed-effects MR-PROLLIM terminates prematurely due to insufficient suitable SNPs, users may try to loosen some of the SNP selection criteria. For example, we recommend change the value of `control_p12$suit_adj_m` in `est_proc_cont` or `control_p12$k1_td_adj_m` in `est_proc_bi` to 'fdr' (default is 'bonferroni'). Other parameters controlling the SNP selection procedures can be viewed in the help files of `est_proc_cont` and `est_proc_bi`.  
-  
+Fixed-effects MR-PROLLIM may sometimes terminate prematurely due to insufficient suitable SNPs. We have set a relatively lax selection procedure for suitable SNPs (`suit_p_cut=0.1` and `suit_adj_m="fdr"` in `control_p12` of `est_proc_cont`; `k1_td_p=0.1` and `k1_td_adj_m="fdr"` in `control_p12` of `est_proc_bi`; other parameters controlling the selection procedures can be viewed in the help files of `est_proc_cont` and `est_proc_bi`) as the default. If there is still a lack of suitable SNPs after reasonable adjustments, users may turn to other methods or fill the blank with the classical weighted median estimate output by MR-PROLLIM.  
+   
 To double check the SNPs used to construct the first-stage fixed-effects MR-PROLLIM estimator under the assumption of no horizontal pleiotropy (HP), the following data may be helpful:  
 1. Suitable SNP names and results of direct HP tests are stored in `fit_p2$d_hp_test[1:2]`. _P_ values for pleiotropic effects can be calculated as `pnorm(-abs(fit_p2$d_hp_test$eff[2,]/fit_p2$d_hp_test$se[2,]))*2`.  
 2. SNPs judged by MR-PROLLIM to be without HP and estimates under the assumption of no HP can be found in `fit_p2$fs_no_hp[1:2]`.  
 3. SNPs finally used to construct the first-stage estimator can be found in `fit_p2$IVW_suit`. These SNPs may be less than that in `fit_p2$fs_no_hp[1:2]` because of outlier removal procedures.  
   
-If some of the SNPs are believed to be bias-introducing, they can be removed before put into MR-PROLLIM. Alternative ways include:  
-1. Loosen some of the SNP selection criteria to enlarge the number of suitable SNPs, which may help dilute the impacts of abnormal SNPs.  
-2. Apply stricter criteria to the removal of likely pleiotropic SNPs. For example, increase `control_p12$p2_hp_p` in `est_proc_cont` or `control_p12$p2_cut/p2_cut2` in `est_proc_bi` to 0.1 (default is 0.05).  
-3. Disable the outlier removal procedure (set `control_p12$outlier_detect = F`).   
+If some of these SNPs seem to be bias-introducing, users may directly remove them before running MR-PROLLIM. The following alternative treatments may also be helpful:  
+1. Apply stricter criteria to the removal of likely pleiotropic SNPs. For example, increase `control_p12$p2_hp_p` in `est_proc_cont` or `control_p12$p2_cut/p2_cut2` in `est_proc_bi` to 0.1 (default is 0.05).  
+2. Disable the outlier removal procedure (i.e., set `control_p12$outlier_detect = F`), if there are only several suitable SNPs and heterogeneity is detected among them (in case the procedure removes the "right" SNPs keep the "wrong" SNPs).  
+3. Turn to MR-PROLLIM without the first-stage simplification (i.e., set `control_p12$stage1_simplification = F`).  
   
 ***
 ### Contact us
