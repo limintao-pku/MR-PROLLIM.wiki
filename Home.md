@@ -545,7 +545,7 @@ To double check the SNPs used to construct the first-stage fixed-effects MR-PROL
   
 If some of these SNPs seem to be bias-introducing, users may directly remove them before running MR-PROLLIM. The following alternative treatments may also be helpful:  
 1. Apply stricter criteria to the removal of likely pleiotropic SNPs. For example, increase `control_p12$p2_hp_p` in `est_proc_cont` or `control_p12$p2_cut/p2_cut2` in `est_proc_bi` to 0.1 (default is 0.05).  
-2. Disable the outlier removal procedure (i.e., set `control_p12$outlier_detect = F`), if there are only several suitable SNPs and heterogeneity is detected among them (in case the procedure removes the "right" SNPs keep the "wrong" SNPs).  
+2. Disable the outlier removal procedure (i.e., set `control_p12$outlier_detect = F`), if there are only several suitable SNPs and heterogeneity is detected among them (in case the procedure removes the "right" SNPs and keeps the "wrong" SNPs).  
 3. Turn to MR-PROLLIM without the first-stage simplification (i.e., set `control_p12$stage1_simplification = F`).  
   
 ***
