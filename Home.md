@@ -10,9 +10,7 @@ MR-PROLLIM relies on maximum likelihood estimation (MLE) and requires **individu
 
 ***
 ### Installation
-To install MR-PROLLIM, run `devtools::install_github("limintao-pku/MR-PROLLIM")` or `remotes::install_github("limintao-pku/MR-PROLLIM")`.  
-
-If you haven't installed the `devtools` or `remotes` package, run `install.packages("devtools")` or `install.packages("remote")`.  
+To install MR-PROLLIM, run `install.packages("remotes"); remotes::install_github("limintao-pku/MR-PROLLIM")` or `install.packages("devtools"); devtools::install_github("limintao-pku/MR-PROLLIM")`.  
 
 Use `library(MRprollim)` to load the package.  
 
@@ -192,6 +190,9 @@ We will start with an example where the exposure is continuous and all data are 
 	#The true effect (log RR) is 0.3
 	dat<-get_cont_data()
 
+	#To see how many logical cores are available
+	parallel::detectCores()
+
 	#The following code will implement the random-effects MR-PROLLIM algorithm.
 	#On Windows, set parallel_trace = T will open the CMD to print tracking messages. It relies on PowerShell.
 	#Please ensure that PowerShell has been installed if you are using Windows. You may also set parallel_trace = F to disable these prints.
@@ -234,19 +235,19 @@ We will start with an example where the exposure is continuous and all data are 
 	                      control_p12=list(stage1_simplification=T),
 	                      data_nohp=fit_mmqr$data_me_mo_q_re)
 	summary.mrp(fit_p2,sd(dat$x))
-![tutorial_result1](https://user-images.githubusercontent.com/117837946/220236728-9d6174fc-e044-4d05-8204-e12991e2cc8f.PNG)  
-This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with Rstuido on Windows.  
+![tutorial_result1](https://user-images.githubusercontent.com/117837946/223087684-3503699b-e211-4a7d-891f-ddc16d8ebb4c.png)  
+This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
   
 Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.661205440 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
   
-Random-effects MR-PROLLIM by default does not calculate the bootstrap standard errors. Therefore, there are NAs and NULL in the result summaries. `$message` here should contain diagnostic messages if abnormal conditions are detected.
+If abnormal conditions are detected, `$message` here should contain diagnostic messages, see **Deal with abnormal cases** below.  
   
 In addition, MR-PROLLIM estimates p0 using SNPs that satisfy `p_snp`. If `p_snp` is set to a low value, zero-effect SNPs can hardly be included. Therefore, the estimate of p0 is generally accompanied by a relatively large sampling error, unless there are enough zero-effect SNPs. MR-PROLLIM with `control_p3$nome=F` needs to obtain posterior samples for SNPs that satisfy `p_snp`. The value of p0_hat should have little influence in this case.  
   
-![tutorial_plot1 2](https://user-images.githubusercontent.com/117837946/220238043-7dd716fe-cad6-48aa-b7e2-27b1a72916ed.png)   
+![tutorial_plot1](https://user-images.githubusercontent.com/117837946/223087900-cb5f88fb-20c8-4b69-898e-39badeeb0ecc.png)  
 Above are the classification plots for random-effects MR-PROLLIM. See our paper for more details about these figures.  
   
-![tutorial_plot2 2](https://user-images.githubusercontent.com/117837946/220238118-1f85b44b-8569-4a06-8e43-48f3b2e5b15d.png)   
+![tutorial_plot2](https://user-images.githubusercontent.com/117837946/223088001-52d35559-6940-456c-951e-4e814d90d9d4.png)  
 Above are the interactive versions of the classification plots. They may help users quickly locate which SNPs are highly likely to have pleiotropic effects or which SNPs are relatively ambiguous.  
   
 Users may also draw their own classification plots with the data returned by `plot.mrp.p3(fit_p3,obj_name="plot_data")`, which will create an R object named "plot_data" in the global environment.  
@@ -257,7 +258,7 @@ The next example corresponds to two-sample MR.
 	#The true effect (log RR) is 0.3
 	set.seed(200,kind="L'Ecuyer-CMRG")
 	if(T){
-	  n<-35000
+	  n<-70000
 	  n_snp<-100
 	  
 	  c<-rnorm(n)
@@ -320,7 +321,7 @@ The next example corresponds to two-sample MR.
 	c0<-c
 
 	if(T){
-	  n<-50000
+	  n<-30000
 	  n_snp<-100
 	  
 	  c<-rnorm(n)
@@ -379,6 +380,7 @@ The next example corresponds to two-sample MR.
 	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
 	}
 
+	#MR-PROLLIM has a built-in model selection (degeneration) procedure. See more details in our paper.
 	fit_p3<-est_proc_cont(x=x0,y=y,g=g,c=list(cbind(c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
 	                      est_type="p3",p_snp=1e-5,
 	                      twosample_data=list(g=g0,c=list(cbind(c0))),
@@ -431,8 +433,8 @@ The following is an example for binary exposures.
 	                    est_type="p2",snp_exp_check=F,p_snp=5e-8,
 	                    control_p12=list(stage1_simplification=T),data_p12=dat_bi3)
 	summary.mrp(fit_p2,1)
-![tutorial_result2](https://user-images.githubusercontent.com/117837946/220256296-f863005f-a4c8-4ac1-9860-e544553afc0a.PNG)
-This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with Rstuido on Windows.  
+![tutorial_result2](https://user-images.githubusercontent.com/117837946/223088122-8aa1b398-b8e0-4b80-92a8-08112030148b.png)  
+This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
   
 Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.10455850 is the standard error for 1-exp(-b1) but not b1, and 0.31390580 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
 ***
@@ -452,7 +454,8 @@ The following example shows how to use the function `calcu_fpr`, which may help 
 	}
 
 	#Users should ensure SNPs in summary_data and g have been aligned (i.e., coded in the same way) before using calcu_fpr.
-	#The function will automatically remove 3 SNPs because they do not satisfy n_min_limit
+	#The function will recode 2 SNPs because the genotypes that correspond to two copies of the major allele seem to be coded with 2.
+	#The function will automatically remove 3 SNPs because they do not satisfy n_min_limit.
 	fit<-calcu_fpr(p1=1e-3,p2=c(1e-5,1e-6,1e-7),summary_data=data.frame(snp=paste0("rs",1:1000),eff=eff,se=se),
 	               x=x,g=g,c=NULL,c_inherit=T,type="c",
 	               n_min_limit=100,
@@ -478,7 +481,7 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 	x<-rbinom(n,1,px)
 	print(mean(x))
 
-	#Six SNPs will be recoded because the number of 2 is larger than the number of 0.
+	#Six SNPs will be recoded.
 	#Five SNPs will be removed because they do not satisfy n_min_limit.
 	fit<-get_sig_snp(x=x,g=g,c=list(cbind(c)),c_inherit=T,type="b",bi_type="log",
 	                 p_cut=c(1e-5),cd_g_code=T,trinary_only=T,n_min_limit=100,
@@ -531,7 +534,7 @@ This may happen in double log-linear models when the exposure effect is strong a
   
 **Abnormal case 5**: MR-PROLLIM assuming double log-linear models outputs an extremely large estimate of b1.  
   
-Random-effects MR-PROLLIM by default carries out an optimization on b1 but not 1-exp(-b1). If the global optimum of 1-exp(-b1) is > 1, an extremely large estimate of b1 (e.g., > 10) may be produced. Users are recommended to set `control_p3$t_b1 = T` to obtain more precise P values, but the resultant b1_hat will become infinity.  
+Random-effects MR-PROLLIM by default carries out an optimization on b1 but not 1-exp(-b1). If the global optimum of 1-exp(-b1) is > 1, an extremely large estimate of b1 (e.g., > 10) may be produced. Users are recommended to set `control_p3$t_b1 = T` to obtain more precise _P_ values, but the resultant b1_hat will become infinity.  
   
   
 **Abnormal case 6**: There are no suitable SNPs for fixed-effects MR-PROLLIM or fixed-effects MR-PROLLIM (with first-stage simplification) seems to use pleiotropic SNPs as valid IVs.  
