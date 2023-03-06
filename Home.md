@@ -238,7 +238,7 @@ We will start with an example where the exposure is continuous and all data are 
 ![tutorial_result1](https://user-images.githubusercontent.com/117837946/223087684-3503699b-e211-4a7d-891f-ddc16d8ebb4c.png)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.661205440 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.661181837 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
   
 If abnormal conditions are detected, `$message` here should contain diagnostic messages, see **Deal with abnormal cases** below.  
   
@@ -436,7 +436,7 @@ The following is an example for binary exposures.
 ![tutorial_result2](https://user-images.githubusercontent.com/117837946/223088122-8aa1b398-b8e0-4b80-92a8-08112030148b.png)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.10455850 is the standard error for 1-exp(-b1) but not b1, and 0.31390580 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.10463090 is the standard error for 1-exp(-b1) but not b1, and 0.31455009 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
 ***
 The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection. There are several other recommendations about setting the threshold in **Supplementary Table 8** of our paper, though they may not be as important as controlling for the type I error.  
 
