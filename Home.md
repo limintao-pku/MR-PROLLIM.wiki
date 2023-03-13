@@ -8,6 +8,7 @@ MR-PROLLIM aims to surmount both the barriers. It adopts Pleiotropy-RObust Log-L
 
 MR-PROLLIM relies on maximum likelihood estimation (MLE) and requires **individual-level data**. For binary exposures, the data should be measured in one sample. For continuous exposures, the data can be measured in one sample or two independent samples.  
 
+MR-PROLLIM is specially designed for **binary outcomes**. But if a continuous outcome can be properly dichotomized, MR-PROLLIM may also be a good choice. For example, use MR-PROLLIM to analyze the causal connection between log(BMI) and whether SBP is > 140 mmHg. The resultant RR may be a better effect measure than mean difference (MD) to convey the idea that BMI is a risk factor for high blood pressure.  
 ***
 ### Installation
 To install MR-PROLLIM, run `install.packages("remotes"); remotes::install_github("limintao-pku/MR-PROLLIM")` or `install.packages("devtools"); devtools::install_github("limintao-pku/MR-PROLLIM")`.  
