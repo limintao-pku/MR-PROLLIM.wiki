@@ -29,6 +29,7 @@ We recommend a two-step SNP selection procedure in MR-PROLLIM practice:
 MR-PROLLIM requires individual-level data as input. For examples in this section, we will generate artificial data using the following functions.   
 
 	#Prepare some functions for generating data
+	install.packages("MASS")
 	crt_MR_g<-function(n_snp,n_sample,p_minor){
 	  #this function generates genotype data
 	  p_minor<-rbind(p_minor)
@@ -63,7 +64,6 @@ MR-PROLLIM requires individual-level data as input. For examples in this section
 	  colnames(g)<-paste0("rs",1:n_snp)
 	  
 	  #generate SNP-exposure effect
-	  #install.packages("MASS")
 	  if(T){
 	    sk_2<-0.08^2
 	    out_k<-MASS::mvrnorm(n_snp,c(0,0),matrix(c(sk_2*1,sk_2*2*0.9,sk_2*2*0.9,sk_2*4),2))
@@ -244,8 +244,6 @@ Note that the `se_asy_norm` column contains asymptotic standard errors for trans
   
 If abnormal conditions are detected, `$message` here should contain diagnostic messages, see **Deal with abnormal cases** below.  
   
-In addition, MR-PROLLIM estimates p0 using SNPs that satisfy `p_snp`. If `p_snp` is set to a low value, zero-effect SNPs can hardly be included. Therefore, the estimate of p0 is generally accompanied by a relatively large sampling error, unless there are enough zero-effect SNPs. MR-PROLLIM with `control_p3$nome=F` needs to obtain posterior samples for SNPs that satisfy `p_snp`. The value of p0_hat should have little influence in this case.  
-  
 ![tutorial_plot1](https://user-images.githubusercontent.com/117837946/223087900-cb5f88fb-20c8-4b69-898e-39badeeb0ecc.png)  
 Above are the classification plots for random-effects MR-PROLLIM. See our paper for more details about these figures.  
   
@@ -254,7 +252,7 @@ Above are the interactive versions of the classification plots. They may help us
   
 Users may also draw their own classification plots with the data returned by `plot.mrp.p3(fit_p3,obj_name="plot_data")`, which will create an R object named "plot_data" in the global environment.  
   
-See results of MR-PROLLIM classical methods and fixed-effects MR-PROLLIM at [result_mmqr](https://user-images.githubusercontent.com/117837946/224207637-42c0e267-6f3d-4815-bf82-1f19539d16be.png) and [result_fe_MP](https://user-images.githubusercontent.com/117837946/224208161-42473608-f64f-47e1-ae14-712303a60b06.png), respectively.  
+See results of the MR-PROLLIM classical methods and fixed-effects MR-PROLLIM at [result_mmqr](https://user-images.githubusercontent.com/117837946/224207637-42c0e267-6f3d-4815-bf82-1f19539d16be.png) and [result_fe_MP](https://user-images.githubusercontent.com/117837946/224208161-42473608-f64f-47e1-ae14-712303a60b06.png), respectively.  
 ***
 The next example corresponds to two-sample MR.  
 
@@ -499,7 +497,7 @@ MR-PROLLIM relies on the `parallel` package to perform parallel computations. If
   
 Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` and `calcu_fpr`.  
   
-MR-PROLLIM may require a relatively long time to obtain the results. We generally need to wait for **1-2 hours** when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; about 12 control variables; implement all MR-PROLLIM algorithms) per trait pair on a Linux platform (20-32 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
+MR-PROLLIM may require a relatively long time to obtain the results. We generally need to wait for **1-2 hours** per trait pair when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; 12 control variables; implement all MR-PROLLIM algorithms) on a Linux platform (20-32 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
 
 ***
 ### Deal with abnormal cases  
