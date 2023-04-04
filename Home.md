@@ -29,7 +29,7 @@ We recommend a two-step SNP selection procedure in MR-PROLLIM practice:
 MR-PROLLIM requires individual-level data as input. For examples in this section, we will generate artificial data using the following functions.   
 
 	#Prepare some functions for generating data
-	install.packages("MASS")
+	#install.packages("MASS")
 	crt_MR_g<-function(n_snp,n_sample,p_minor){
 	  #this function generates genotype data
 	  p_minor<-rbind(p_minor)
@@ -214,10 +214,10 @@ We will start with an example where the exposure is continuous and all data are 
 	summary.mrp(fit_p3,sd(dat$x))
 	#Get the classification plots based on estimated posterior probabilities
 	plot.mrp.p3(fit_p3,cluster_type=3,
-	            control_plot1=list(xlim=c(-0.1,0.1),ylim=c(-0.4,0.4),yaxt="n"),
-	            expr1=expression(axis(side=2,at=seq(-0.4,0.4,0.1),labels=format(seq(-0.4,0.4,0.1),digits=1))),
-	            control_plot2=list(xlim=c(-0.2,0.2),ylim=c(-0.8,0.8),yaxt="n"),
-	            expr2=expression(axis(side=2,at=seq(-0.8,0.8,0.2),labels=format(seq(-0.8,0.8,0.2),digits=1))),
+	            control_plot1=list(xlim=c(-0.25,0.25),ylim=c(-0.3,0.3),yaxt="n"),
+	            expr1=expression(axis(side=2,at=seq(-0.3,0.3,0.1),labels=format(round(seq(-0.3,0.3,0.1),2),nsmall=2))),
+	            control_plot2=list(xlim=c(-0.5,0.5),ylim=c(-0.6,0.6),yaxt="n"),
+	            expr2=expression(axis(side=2,at=seq(-0.6,0.6,0.2),labels=format(round(seq(-0.6,0.6,0.2),2),nsmall=2))),
 	            control_legend=list(title_cex=1,t_y_adj=-1),
 	            interactive=F)
 	#If you have installed ggplot2 and plotly, you can try plot.mrp.p3(fit_p3,interactive=T) to produce interactive plots.
@@ -244,10 +244,11 @@ Note that the `se_asy_norm` column contains asymptotic standard errors for trans
   
 If abnormal conditions are detected, `$message` here should contain diagnostic messages, see **Deal with abnormal cases** below.  
   
-![tutorial_plot1](https://user-images.githubusercontent.com/117837946/223087900-cb5f88fb-20c8-4b69-898e-39badeeb0ecc.png)  
+  
+![tutorial_plot1 1_new](https://user-images.githubusercontent.com/117837946/229863261-d405b424-90f1-4202-94ee-9d3019b2966f.png)  
 Above are the classification plots for random-effects MR-PROLLIM. See our paper for more details about these figures.  
   
-![tutorial_plot2](https://user-images.githubusercontent.com/117837946/223088001-52d35559-6940-456c-951e-4e814d90d9d4.png)  
+![tutorial_plot1 2_new](https://user-images.githubusercontent.com/117837946/229863427-c01cb843-dcf9-4188-aec3-427efa004397.png)  
 Above are the interactive versions of the classification plots. They may help users quickly locate which SNPs are highly likely to have pleiotropic effects or which SNPs are relatively ambiguous.  
   
 Users may also draw their own classification plots with the data returned by `plot.mrp.p3(fit_p3,obj_name="plot_data")`, which will create an R object named "plot_data" in the global environment.  
