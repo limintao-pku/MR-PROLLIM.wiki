@@ -198,8 +198,8 @@ We will start with an example where the exposure is continuous and all data are 
 	parallel::detectCores()
 
 	#The following code will implement the random-effects MR-PROLLIM algorithm.
-	#On Windows, set parallel_trace = T will open the CMD to print tracking messages. It relies on PowerShell.
-	#Please ensure that PowerShell has been installed if you are using Windows. You may also set parallel_trace = F to disable these prints.
+	#On Windows, set parallel_trace = T will open CMD to print tracking messages. It relies on PowerShell.
+	#You may set parallel_trace = F to disable these prints.
 	#On Linux or Mac, tracking messages are printed to the console.
 	#Two cores will be used for parallel computation. You may increase the number of cores to accelerate the procedure. 
 	#Please keep an eye on the memory usage.
