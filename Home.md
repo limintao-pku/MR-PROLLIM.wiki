@@ -105,10 +105,10 @@ MR-PROLLIM requires individual-level data as input. For examples in this section
 	  if(T){
 	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
 	    py<-exp(py-mean(py)-2.3)
-	    print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
+	    #print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
 	    py[py>=1]<-1
 	    y<-rbinom(n,1,py)
-	    print(mean(y))
+	    #print(mean(y))
 	  }
 	  
 	  #add NAs to the SNP matrix
@@ -165,19 +165,19 @@ MR-PROLLIM requires individual-level data as input. For examples in this section
 	  if(T){
 	    px<-g2%*%rep(1,n_snp)+0.1*c+0.3*u10
 	    px<-exp(px-mean(px)-2.3)
-	    print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
+	    #print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
 	    px[px>=1]<-1
 	    x<-rbinom(n,1,px)
-	    print(mean(x))
+	    #print(mean(x))
 	  }
 
 	  if(T){
 	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
 	    py<-exp(py-mean(py)-2.3)
-	    print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
+	    #print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
 	    py[py>=1]<-1
 	    y<-rbinom(n,1,py)
-	    print(mean(y))
+	    #print(mean(y))
 	  }
 	  
 	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
@@ -313,10 +313,10 @@ The next example corresponds to two-sample MR.
 	  if(T){
 	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
 	    py<-exp(py-mean(py)-2.3)
-	    print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
+	    #print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
 	    py[py>=1]<-1
 	    y<-rbinom(n,1,py)
-	    print(mean(y))
+	    #print(mean(y))
 	  }
 	  
 	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
@@ -376,10 +376,10 @@ The next example corresponds to two-sample MR.
 	  if(T){
 	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
 	    py<-exp(py-mean(py)-2.3)
-	    print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
+	    #print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
 	    py[py>=1]<-1
 	    y<-rbinom(n,1,py)
-	    print(mean(y))
+	    #print(mean(y))
 	  }
 	  
 	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
@@ -481,10 +481,10 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 
 	px<-g%*%k+0.2*c+0.5*u
 	px<-exp(px-mean(px)-2.6)
-	print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
+	#print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
 	px[px>=1]<-1
 	x<-rbinom(n,1,px)
-	print(mean(x))
+	#print(mean(x))
 
 	#Six SNPs will be recoded.
 	#Five SNPs will be removed because they do not satisfy n_min_limit.
