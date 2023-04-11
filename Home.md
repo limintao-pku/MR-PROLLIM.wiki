@@ -13,6 +13,8 @@ MR-PROLLIM is specially designed for **binary outcomes**. But if a continuous ou
 ***
 ### Installation
 To install MR-PROLLIM, run `install.packages("remotes"); remotes::install_github("limintao-pku/MR-PROLLIM")` or `install.packages("devtools"); devtools::install_github("limintao-pku/MR-PROLLIM")`.  
+  
+MR-PROLLIM currently relies on the `stringr` package (may be removed in future versions). Installing `stringr` may take a relatively long time.  
 
 Use `library(MRprollim)` to load the package.  
 
