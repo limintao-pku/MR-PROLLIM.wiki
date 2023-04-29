@@ -83,23 +83,23 @@ We will start with an example where the exposure is continuous and all data are 
 	                      control_p12=list(stage1_simplification=T),
 	                      data_nohp=fit_mmqr$data_me_mo_q_re)
 	summary.mrp(fit_p2,sd(dat$x))
-![tutorial_result1](https://user-images.githubusercontent.com/117837946/223087684-3503699b-e211-4a7d-891f-ddc16d8ebb4c.png)  
+![result1](https://user-images.githubusercontent.com/117837946/235285736-418818e2-fdf8-427e-8358-f33f75e63e20.png)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.661181837 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.423503675 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
   
 If abnormal conditions are detected, `$message` here should contain diagnostic messages, see **Deal with abnormal cases** below.  
   
   
-![tutorial_plot1 1_new](https://user-images.githubusercontent.com/117837946/229863261-d405b424-90f1-4202-94ee-9d3019b2966f.png)  
+![plot1](https://user-images.githubusercontent.com/117837946/235285871-f659147a-becc-4d51-b63b-cbd86813f8ca.png)  
 Above are the classification plots for random-effects MR-PROLLIM. See our paper for more details about these figures.  
   
-![tutorial_plot1 2_new](https://user-images.githubusercontent.com/117837946/229863427-c01cb843-dcf9-4188-aec3-427efa004397.png)  
+![plot2](https://user-images.githubusercontent.com/117837946/235285892-7a8f9261-b50c-4445-9971-8e8d413bb95c.png)  
 Above are the interactive versions of the classification plots. They may help users quickly locate which SNPs are highly likely to have pleiotropic effects or which SNPs are relatively ambiguous.  
   
 Users may also draw their own classification plots with the data returned by `plot.mrp.p3(fit_p3,obj_name="plot_data")`, which will create an R object named "plot_data" in the global environment.  
   
-See results of the MR-PROLLIM classical methods and fixed-effects MR-PROLLIM at [result_mmqr](https://user-images.githubusercontent.com/117837946/224207637-42c0e267-6f3d-4815-bf82-1f19539d16be.png) and [result_fe_MP](https://user-images.githubusercontent.com/117837946/224208161-42473608-f64f-47e1-ae14-712303a60b06.png), respectively.  
+See results of the MR-PROLLIM classical methods and fixed-effects MR-PROLLIM at [result_mmqr](https://user-images.githubusercontent.com/117837946/235285921-fe67e815-ebca-4cde-8bbe-16e1d9ebc00e.png) and [result_fe_MP](https://user-images.githubusercontent.com/117837946/235285935-bca34127-d4ff-4426-8908-b984922f8781.png), respectively.  
 ***
 The next example corresponds to two-sample MR (continuous exposure only).  
 
@@ -163,10 +163,10 @@ The following is an example for binary exposures.
 	                    est_type="p2",snp_exp_check=F,p_snp=5e-8,
 	                    control_p12=list(stage1_simplification=T),data_p12=dat_bi3)
 	summary.mrp(fit_p2,1)
-![tutorial_result2](https://user-images.githubusercontent.com/117837946/223088122-8aa1b398-b8e0-4b80-92a8-08112030148b.png)  
+![result4](https://user-images.githubusercontent.com/117837946/235285960-4e310047-0913-4d9f-9df5-e35645e46358.png)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.10463090 is the standard error for 1-exp(-b1) but not b1, and 0.31455009 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.08295010 is the standard error for 1-exp(-b1) but not b1, and 0.22006440 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
 ***
 The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection. There are several other recommendations about setting the threshold in **Supplementary Table 9** of our paper, though they may not be as important as controlling for the type I error.  
 
