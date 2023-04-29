@@ -14,7 +14,7 @@ MR-PROLLIM is specially designed for **binary outcomes**. But if a continuous ou
 ### Installation
 To install MR-PROLLIM, run `install.packages("remotes"); remotes::install_github("limintao-pku/MR-PROLLIM")` or `install.packages("devtools"); devtools::install_github("limintao-pku/MR-PROLLIM")`.  
   
-MR-PROLLIM currently relies on the `stringr` package (may be removed in future versions). Installing `stringr` may take a relatively long time.  
+MR-PROLLIM currently relies on the `stringr` package (may be removed in future versions). Installation of `stringr` may take a relatively long time on Linux.  
 
 Use `library(MRprollim)` to load the package.  
 
@@ -28,185 +28,29 @@ We recommend a two-step SNP selection procedure in MR-PROLLIM practice:
 
 ***
 ### Examples
-MR-PROLLIM requires individual-level data as input. For examples in this section, we will generate artificial data using the following functions.   
-
-	#Prepare some functions for generating data
-	#install.packages("MASS")
-	crt_MR_g<-function(n_snp,n_sample,p_minor){
-	  #this function generates genotype data
-	  p_minor<-rbind(p_minor)
-	  out<-matrix(NA,nrow=n_sample,ncol=n_snp)
-	  for(i in 1:n_snp){
-	    x<-rbinom(n_sample,1,1-(1-p_minor[,i])^2)
-	    y<-rbinom(n_sample,1,p_minor[,i]^2/(1-(1-p_minor[,i])^2))+1L
-	    x[x==1]<-y[x==1]
-	    out[,i]<-x
-	  }
-	  return(out)
-	}
-	
-	get_cont_data<-function(){
-	  #this function generates genotype and phenotype data for MR-PROLLIM. The exposure is continuous.
-	  n<-50000
-	  n_snp<-100
-	  
-	  c<-rnorm(n)
-	  u10<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
-	  u20<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
-	  
-	  if(T){
-	    pg<-runif(n_snp,0.1,0.4)
-	    k0<-runif(n_snp,-0.1,0.1)
-	  }
-	  #the control variable c can influence the minor allele frequencies
-	  g<-crt_MR_g(n_snp,n,matrix(pg,nrow=n,ncol=n_snp,byrow=T)+
-	                t(t(matrix(as.numeric(c>0),nrow=n,ncol=n_snp))*k0))
-	  
-	  g3<-g2<-g
-	  colnames(g)<-paste0("rs",1:n_snp)
-	  
-	  #generate SNP-exposure effect
-	  if(T){
-	    sk_2<-0.08^2
-	    out_k<-MASS::mvrnorm(n_snp,c(0,0),matrix(c(sk_2*1,sk_2*2*0.9,sk_2*2*0.9,sk_2*4),2))
-	    k1<-out_k[,1]
-	    k2<-out_k[,2]
-	  }
-	  
-	  #see our paper for what these parameters mean
-	  b1<-0.3
-	  p1<-0.5
-	  p2<-0.5
-	  u1<-1
-	  s1_2<-0.06^2
-	  rho<-0.9
-	  u2<-0
-	  
-	  #generate pleiotropic effects
-	  for(j in 1:n_snp){
-	    q1<-rbinom(1,1,p1)
-	    q2<-rbinom(1,1,p2)
-	    out_h<-q1*(MASS::mvrnorm(1,c(u2,2*u2),matrix(c(s1_2,2*rho*s1_2,2*rho*s1_2,4*s1_2),2))+
-	                    c(k1[j],k2[j])*u1*q2)
-	    
-	    g2[which(g[,j]==1),j]<-k1[j]
-	    g2[which(g[,j]==2),j]<-k2[j]
-	    
-	    g3[which(g[,j]==1),j]<-out_h[1]
-	    g3[which(g[,j]==2),j]<-out_h[2]
-	  }
-	  
-	  x<-g2%*%rep(1,n_snp)+0.2*c+u10
-
-	  #The log-linear model has an innate limitation. It cannot guarantee the probabilities
-	  #to be <= 1. We force these abnormal probabilities to be 1 in this function. As MR-PROLLIM
-	  #focuses on individual SNPs. The log-linear model should be an appropriate approximation
-	  #if there are not too many such abnormal probabilities.
-	  if(T){
-	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
-	    py<-exp(py-mean(py)-2.3)
-	    #print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
-	    py[py>=1]<-1
-	    y<-rbinom(n,1,py)
-	    #print(mean(y))
-	  }
-	  
-	  #add NAs to the SNP matrix
-	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
-	  
-	  return(list(x=x,y=y,g=g,c=c))
-	}
-	
-	get_bi_data<-function(){
-	  #this function generates genotype and phenotype data for MR-PROLLIM. The exposure is binary.
-	  n<-50000
-	  n_snp<-100
-	  
-	  c<-rnorm(n)
-	  u10<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
-	  u20<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
-
-	  pg<-runif(n_snp,0.1,0.4)
-	  k0<-runif(n_snp,-0.1,0.1)
-	  g<-crt_MR_g(n_snp,n,matrix(pg,nrow=n,ncol=n_snp,byrow=T)+
-	                t(t(matrix(as.numeric(c>0),nrow=n,ncol=n_snp))*k0))
-	  
-	  g3<-g2<-g
-	  colnames(g)<-paste0("rs",1:n_snp)
-	  
-	  if(T){
-	    sk_2<-0.15^2
-	    out_k<-MASS::mvrnorm(n_snp,c(0,0),matrix(c(sk_2*1,sk_2*2*0.9,sk_2*2*0.9,sk_2*4),2))
-	    k1<-out_k[,1]
-	    k2<-out_k[,2]
-	  }
-	  
-	  b1<-0.3
-	  p1<-0.5
-	  p2<-0.5
-	  u1<-1
-	  s1_2<-0.15^2
-	  rho<-0.9
-	  u2<-0
-	  
-	  for(j in 1:n_snp){
-	    q1<-rbinom(1,1,p1)
-	    q2<-rbinom(1,1,p2)
-	    out_h<-q1*(MASS::mvrnorm(1,c(u2,2*u2),matrix(c(s1_2,2*rho*s1_2,2*rho*s1_2,4*s1_2),2))+
-	                 c(k1[j],k2[j])*u1*q2)
-	    
-	    g2[which(g[,j]==1),j]<-k1[j]
-	    g2[which(g[,j]==2),j]<-k2[j]
-	    
-	    g3[which(g[,j]==1),j]<-out_h[1]
-	    g3[which(g[,j]==2),j]<-out_h[2]
-	  }
-	  
-	  if(T){
-	    px<-g2%*%rep(1,n_snp)+0.1*c+0.3*u10
-	    px<-exp(px-mean(px)-2.3)
-	    #print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
-	    px[px>=1]<-1
-	    x<-rbinom(n,1,px)
-	    #print(mean(x))
-	  }
-
-	  if(T){
-	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
-	    py<-exp(py-mean(py)-2.3)
-	    #print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
-	    py[py>=1]<-1
-	    y<-rbinom(n,1,py)
-	    #print(mean(y))
-	  }
-	  
-	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
-	  
-	  return(list(x=x,y=y,g=g,c=c))
-	}
-***
 We will start with an example where the exposure is continuous and all data are measured in one sample.  
 	
 	#The parallel package relies on L'Ecuyer-CMRG random number generator (RNG) to get reproducible results.
 	#MR-PROLLIM has been modified to produce reproducible results with other kinds, such as Mersenne-Twister.
 	set.seed(100,kind="L'Ecuyer-CMRG")
 
+	#MR-PROLLIM provides several functions to generate artificial individual-level data.
 	#The true effect (log RR) is 0.3
-	dat<-get_cont_data()
+	#The sample size is 50,000
+	dat<-get_cont_data(n=50000)
 
-	#To see how many logical cores are available
+	#To see how many logical cores are available. All examples on this page will use 2 or 5 cores.
 	parallel::detectCores()
 
 	#The following code will implement the random-effects MR-PROLLIM algorithm.
 	#On Windows, set parallel_trace = T will open CMD to print tracking messages. It relies on PowerShell.
-	#You may set parallel_trace = F to disable these prints.
 	#On Linux or Mac, tracking messages are printed to the console.
 	#Two cores will be used for parallel computation. You may increase the number of cores to accelerate the procedure. 
 	#Please keep an eye on the memory usage.
 	#The global_search procedure may take several minutes. We set genoud_control$pop.size = 100 to shorten the running time.
 	#If you are conducting a formal analysis. We do not recommend to lower genoud_control$pop.size.
 	#The Wald P threshold is set to 1e-5 for simplicity.
-	fit_p3<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	fit_p3<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
 	                      est_type="p3",p_snp=1e-5,
 	                      twosample_data=NULL,
 	                      control_p3=list(n_snp_limit=50),
@@ -216,16 +60,16 @@ We will start with an example where the exposure is continuous and all data are 
 	summary.mrp(fit_p3,sd(dat$x))
 	#Get the classification plots based on estimated posterior probabilities
 	plot.mrp.p3(fit_p3,cluster_type=3,
-	            control_plot1=list(xlim=c(-0.25,0.25),ylim=c(-0.3,0.3),yaxt="n"),
+	            control_plot1=list(xlim=c(-0.26,0.26),ylim=c(-0.3,0.3),yaxt="n"),
 	            expr1=expression(axis(side=2,at=seq(-0.3,0.3,0.1),labels=format(round(seq(-0.3,0.3,0.1),2),nsmall=2))),
-	            control_plot2=list(xlim=c(-0.5,0.5),ylim=c(-0.6,0.6),yaxt="n"),
+	            control_plot2=list(xlim=c(-0.52,0.52),ylim=c(-0.6,0.6),yaxt="n"),
 	            expr2=expression(axis(side=2,at=seq(-0.6,0.6,0.2),labels=format(round(seq(-0.6,0.6,0.2),2),nsmall=2))),
 	            control_legend=list(title_cex=1,t_y_adj=-1),
 	            interactive=F)
 	#If you have installed ggplot2 and plotly, you can try plot.mrp.p3(fit_p3,interactive=T) to produce interactive plots.
 
 	#The following code will implement the MR-PROLLIM classical algorithms.
-	fit_mmqr<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	fit_mmqr<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
 	                        est_type="me_mo_q_re",p_snp=5e-8,
 	                        twosample_data=NULL,
 	                        control_me_mo_q_re=NULL)
@@ -233,7 +77,7 @@ We will start with an example where the exposure is continuous and all data are 
 
 	#The following code will implement the robust fixed-effects MR-PROLLIM algorithm (with first-stage simplification).
 	#Data from fit_mmqr can be used to accelerate the procedure.
-	fit_p2<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	fit_p2<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
 	                      est_type="p2",p_snp=5e-8,
 	                      twosample_data=NULL,
 	                      control_p12=list(stage1_simplification=T),
@@ -257,170 +101,51 @@ Users may also draw their own classification plots with the data returned by `pl
   
 See results of the MR-PROLLIM classical methods and fixed-effects MR-PROLLIM at [result_mmqr](https://user-images.githubusercontent.com/117837946/224207637-42c0e267-6f3d-4815-bf82-1f19539d16be.png) and [result_fe_MP](https://user-images.githubusercontent.com/117837946/224208161-42473608-f64f-47e1-ae14-712303a60b06.png), respectively.  
 ***
-The next example corresponds to two-sample MR.  
+The next example corresponds to two-sample MR (continuous exposure only).  
 
-	#generate two-sample data
+	#Generate two-sample data
 	#The true effect (log RR) is 0.3
+	#The sample size for SNP-exposure data is 70,000
+	#The sample size for SNP-outcome data is 30,000
 	set.seed(200,kind="L'Ecuyer-CMRG")
-	if(T){
-	  n<-70000
-	  n_snp<-100
-	  
-	  c<-rnorm(n)
-	  u10<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
-	  u20<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
-	  
-	  if(T){
-	    pg<-runif(n_snp,0.1,0.4)
-	    k0<-runif(n_snp,-0.1,0.1)
-	  }
-	  g<-crt_MR_g(n_snp,n,matrix(pg,nrow=n,ncol=n_snp,byrow=T)+
-	                t(t(matrix(as.numeric(c>0),nrow=n,ncol=n_snp))*k0))
-	  
-	  g3<-g2<-g
-	  colnames(g)<-paste0("rs",1:n_snp)
-	  
-	  if(T){
-	    sk_2<-0.08^2
-	    out_k<-MASS::mvrnorm(n_snp,c(0,0),matrix(c(sk_2*1,sk_2*2*0.9,sk_2*2*0.9,sk_2*4),2))
-	    k1<-out_k[,1]
-	    k2<-out_k[,2]
-	  }
-	  
-	  b1<-0.3
-	  p1<-0.5
-	  p2<-0.5
-	  u1<-1
-	  s1_2<-0.06^2
-	  rho<-0.9
-	  u2<-0
-	  
-	  for(j in 1:n_snp){
-	    q1<-rbinom(1,1,p1)
-	    q2<-rbinom(1,1,p2)
-	    out_h<-q1*(MASS::mvrnorm(1,c(u2,2*u2),matrix(c(s1_2,2*rho*s1_2,2*rho*s1_2,4*s1_2),2))+
-	                 c(k1[j],k2[j])*u1*q2)
-	    
-	    g2[which(g[,j]==1),j]<-k1[j]
-	    g2[which(g[,j]==2),j]<-k2[j]
-	    
-	    g3[which(g[,j]==1),j]<-out_h[1]
-	    g3[which(g[,j]==2),j]<-out_h[2]
-	  }
-	  
-	  x<-g2%*%rep(1,n_snp)+0.2*c+u10
-	  
-	  if(T){
-	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
-	    py<-exp(py-mean(py)-2.3)
-	    #print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
-	    py[py>=1]<-1
-	    y<-rbinom(n,1,py)
-	    #print(mean(y))
-	  }
-	  
-	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
-	}
-	g0<-g
-	x0<-x
-	c0<-c
+	dat<-get_cont_data2(n_exp=70000,n_out=30000)
 
-	if(T){
-	  n<-30000
-	  n_snp<-100
-	  
-	  c<-rnorm(n)
-	  u10<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
-	  u20<-0.9*rnorm(n)+sqrt(1-0.9^2)*c
-	  
-	  if(F){
-	    pg<-runif(n_snp,0.1,0.4)
-	    k0<-runif(n_snp,-0.1,0.1)
-	  }
-	  g<-crt_MR_g(n_snp,n,matrix(pg,nrow=n,ncol=n_snp,byrow=T)+
-	                t(t(matrix(as.numeric(c>0),nrow=n,ncol=n_snp))*k0))
-	  
-	  g3<-g2<-g
-	  colnames(g)<-paste0("rs",1:n_snp)
-	  
-	  if(F){
-	    sk_2<-0.08^2
-	    out_k<-MASS::mvrnorm(n_snp,c(0,0),matrix(c(sk_2*1,sk_2*2*0.9,sk_2*2*0.9,sk_2*4),2))
-	    k1<-out_k[,1]
-	    k2<-out_k[,2]
-	  }
-	  
-	  b1<-0.3
-	  p1<-0.5
-	  p2<-0.5
-	  u1<-1
-	  s1_2<-0.06^2
-	  rho<-0.9
-	  u2<-0
-	  
-	  for(j in 1:n_snp){
-	    q1<-rbinom(1,1,p1)
-	    q2<-rbinom(1,1,p2)
-	    out_h<-q1*(MASS::mvrnorm(1,c(u2,2*u2),matrix(c(s1_2,2*rho*s1_2,2*rho*s1_2,4*s1_2),2))+
-	                 c(k1[j],k2[j])*u1*q2)
-	    
-	    g2[which(g[,j]==1),j]<-k1[j]
-	    g2[which(g[,j]==2),j]<-k2[j]
-	    
-	    g3[which(g[,j]==1),j]<-out_h[1]
-	    g3[which(g[,j]==2),j]<-out_h[2]
-	  }
-	  
-	  x<-g2%*%rep(1,n_snp)+0.2*c+u10
-	  
-	  if(T){
-	    py<-b1*x+g3%*%rep(1,n_snp)+0.2*c+0.3*u20
-	    py<-exp(py-mean(py)-2.3)
-	    #print(quantile(py,c(0.50,0.99,0.999,0.9999,1)))
-	    py[py>=1]<-1
-	    y<-rbinom(n,1,py)
-	    #print(mean(y))
-	  }
-	  
-	  g[sample(1:length(g),round(length(g)*0.05))]<-NA
-	}
-
-	#MR-PROLLIM has a built-in model selection (degeneration) procedure. See more details in our paper.
-	fit_p3<-est_proc_cont(x=x0,y=y,g=g,c=list(cbind(c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	fit_p3<-est_proc_cont(x=dat$x0,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
 	                      est_type="p3",p_snp=1e-5,
-	                      twosample_data=list(g=g0,c=list(cbind(c0))),
+	                      twosample_data=list(g=dat$g0,c=list(cbind(dat$c0))),
 	                      control_p3=list(n_snp_limit=50),
 	                      control_global_search=list(global_search=T,genoud_control=list(pop.size=100)))
-	summary.mrp(fit_p3,sd(x0))
+	summary.mrp(fit_p3,sd(dat$x0))
 	plot.mrp.p3(fit_p3,interactive=F)
 
-	fit_mmqr<-est_proc_cont(x=x0,y=y,g=g,c=list(cbind(c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	fit_mmqr<-est_proc_cont(x=dat$x0,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
 	                        est_type="me_mo_q_re",p_snp=5e-8,
-	                        twosample_data=list(g=g0,c=list(cbind(c0))),
+	                        twosample_data=list(g=dat$g0,c=list(cbind(dat$c0))),
 	                        control_me_mo_q_re=NULL)
-	summary.mrp(fit_mmqr,sd(x0))
+	summary.mrp(fit_mmqr,sd(dat$x0))
 
-	fit_p2<-est_proc_cont(x=x0,y=y,g=g,c=list(cbind(c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	fit_p2<-est_proc_cont(x=dat$x0,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
 	                      est_type="p2",p_snp=5e-8,
-	                      twosample_data=list(g=g0,c=list(cbind(c0))),
+	                      twosample_data=list(g=dat$g0,c=list(cbind(dat$c0))),
 	                      control_p12=list(stage1_simplification=T),
 	                      data_nohp=fit_mmqr$data_me_mo_q_re)
-	summary.mrp(fit_p2,sd(x0))
+	summary.mrp(fit_p2,sd(dat$x0))
 ***
 The following is an example for binary exposures.  
 
 	set.seed(300,kind="L'Ecuyer-CMRG")
 	#The true effect (log RR) is 0.3
-	dat<-get_bi_data()
+	#The sample size is 70,000
+	dat<-get_bi_data(n=70000)
 
 	#snp_exp_check is by default set to T. This argument controls whether to check the SNP-exposure effects according to p_snp for other
 	#estimating procedures (p1, p2, and me_mo_q_re). Note that random-effects MR-PROLLIM (p3) always calculates the SNP-exposure effects
 	#unless data_p3_k, data_p3, or data_p3_opt is provided. We set snp_exp_check=F here for me_mo_q_re and p2 because data_p32data_me_mo_q_re
-	#and data_p32data_p12 have already conducted the SNP selection. Setting snp_exp_check=F here avoids repeated tasks and saves a lot of time.
-	dat_bi<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=5,parallel_trace=T,
+	#and data_p32data_p12 have already conducted the SNP selection.
+	dat_bi<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=5,parallel_trace=F,
 	                    est_type="p3",snp_exp_check=F,p_snp=1e-5,
 	                    control_p3=list(n_snp_limit=50,inspect_data_p3=T))
-	fit_p3<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	fit_p3<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
 	                    est_type="p3",snp_exp_check=F,p_snp=1e-5,
 	                    control_p3=list(n_snp_limit=50),data_p3=dat_bi,
 	                    control_global_search=list(global_search=T,genoud_control=list(pop.size=100)))
@@ -428,13 +153,13 @@ The following is an example for binary exposures.
 	plot.mrp.p3(fit_p3,interactive=F)
 
 	dat_bi2<-data_p32data_me_mo_q_re(data_p3=dat_bi,length_all=length(dat$x),p_cut=5e-8)
-	fit_mmqr<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	fit_mmqr<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
 	                      est_type="me_mo_q_re",snp_exp_check=F,p_snp=5e-8,
 	                      control_me_mo_q_re=NULL,data_me_mo_q_re=dat_bi2)
 	summary.mrp(fit_mmqr,1)
 
 	dat_bi3<-data_p32data_p12(data_p3=dat_bi,p_cut=5e-8)
-	fit_p2<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=T,
+	fit_p2<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
 	                    est_type="p2",snp_exp_check=F,p_snp=5e-8,
 	                    control_p12=list(stage1_simplification=T),data_p12=dat_bi3)
 	summary.mrp(fit_p2,1)
@@ -448,7 +173,8 @@ The following example shows how to use the function `calcu_fpr`, which may help 
 	set.seed(400,kind="L'Ecuyer-CMRG")
 	n<-10000
 	x<-rnorm(n)
-	g<-crt_MR_g(1000,n,runif(1000,0.1,0.5))
+	#This function creates SNP data.
+	g<-crt_MR_g(n_snp=1000,n_sample=n,p_minor=runif(1000,0.1,0.5))
 	colnames(g)<-paste0("rs",1:1000)
 	eff<-se<-NA
 	#Suppose the first-step tests only use half of the sample.
@@ -472,25 +198,20 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 
 	set.seed(500,kind="L'Ecuyer-CMRG")
 	n<-10000
-	g<-crt_MR_g(1000,n,runif(1000,0.1,0.5))
+	g<-crt_MR_g(n_snp=1000,n_sample=n,p_minor=runif(1000,0.1,0.5))
 	colnames(g)<-paste0("rs",1:1000)
 	k<-rnorm(1000,0,0.1)
 	k[sample(1:1000,800)]<-0
 	u<-rnorm(n)
 	c<-rnorm(n)
 
-	px<-g%*%k+0.2*c+0.5*u
-	px<-exp(px-mean(px)-2.6)
-	#print(quantile(px,c(0.50,0.99,0.999,0.9999,1)))
-	px[px>=1]<-1
-	x<-rbinom(n,1,px)
-	#print(mean(x))
+	x<-g%*%k+0.5*c+u
 
 	#Six SNPs will be recoded.
 	#Five SNPs will be removed because they do not satisfy n_min_limit.
-	fit<-get_sig_snp(x=x,g=g,c=list(cbind(c)),c_inherit=T,type="b",bi_type="log",
+	fit<-get_sig_snp(x=x,g=g,c=list(cbind(c)),c_inherit=T,type="c",
 	                 p_cut=c(1e-5),cd_g_code=T,trinary_only=T,n_min_limit=100,
-	                 mc.cores=5,parallel_trace=T,dt=T,nlm=T)
+	                 mc.cores=5,parallel_trace=F,dt=T)
 	summary(fit$p);hist(fit$p)
 	fit$sig_snp[[1]]
 
@@ -500,7 +221,7 @@ MR-PROLLIM relies on the `parallel` package to perform parallel computations. If
   
 Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` and `calcu_fpr`.  
   
-MR-PROLLIM may require a relatively long time to obtain the results. We generally need to wait for **1-2 hours** per trait pair when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; 12 control variables; implement all MR-PROLLIM algorithms) on a Linux platform (20-32 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
+MR-PROLLIM may require a relatively long time to obtain the results. We generally need to wait for 1-2 hours per trait pair when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; 12 control variables; implement all MR-PROLLIM algorithms) on a Linux platform (20 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
 
 ***
 ### Deal with abnormal cases  
