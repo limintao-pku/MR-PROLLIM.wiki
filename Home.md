@@ -168,7 +168,7 @@ This screenshot shows the printed messages and result summaries of random-effect
   
 Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.08295010 is the standard error for 1-exp(-b1) but not b1, and 0.22006440 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
 ***
-The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection. There are several other recommendations about setting the threshold in **Supplementary Table 9** of our paper, though they may not be as important as controlling for the type I error.  
+The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection. There are several other recommendations about setting the threshold in **Table S10** of our paper, though they may not be as important as controlling for the type I error.  
 
 	set.seed(400,kind="L'Ecuyer-CMRG")
 	n<-10000
@@ -227,7 +227,7 @@ MR-PROLLIM may require a relatively long time to obtain the results. We generall
 ### Deal with abnormal cases  
 **Abnormal case 1**: MR-PROLLIM unexpectedly removes a large number of SNPs with 'NA_gradient' warnings.  
   
-This may happen if some of the predicted probabilities of a log-linear regression are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases (see **Supplementary Note, Section SN6** of our paper for more details):  
+This may happen if some of the predicted probabilities of a log-linear regression are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases (see **Supplementary Text S5** of our paper for more details):  
 1. Remove unnecessary control variables. Variables that are strong but not likely to influence the validity of MR-PROLLIM (e.g., age) can be considered as unnecessary.  
 2. Discretize continuous control variables.  
 3. Change the forms of continuous control variables. For example, log(age) may be a more appropriate control variable than age for log-linear models.  
@@ -245,7 +245,7 @@ To refit the data with an alternative random-effects MR-PROLLIM model, users can
   
 **Abnormal case 3**: summary.mrp says that a large p1_hat*p2_hat is detected.  
   
-A large p1_hat*p2_hat means a large information loss for the causal inference. Users are recommended to judge whether the current model is appropriate. See **Supplementary Note, Section SN9** for more details.  
+A large p1_hat*p2_hat means a large information loss for the causal inference. Users are recommended to judge whether the current model is appropriate. See **Supplementary Text S8** for more details.  
 1. The heterogeneity _P_ can be derived from Procedure 'me_mo_q_re' with the same final SNPs. The results are stored in `fit_mmqr$heterogeneity_test`.    
 2. Fit the reduced model: `control_p3 = list(p1_sp=NULL, p2_sp=1, r_sp=NULL, model_u2=T)`  
 3. Fit the zero-correlation model: `control_p3 = list(p1_sp=NULL, p2_sp=0, r_sp=NULL, model_u2=T)`  
@@ -253,7 +253,7 @@ A large p1_hat*p2_hat means a large information loss for the causal inference. U
   
 **Abnormal case 4**: MR-PROLLIM outputs positive infinities as point and/or interval estimates.  
   
-This may happen in double log-linear models when the exposure effect is strong and positive, and the information is relatively lacking for a precise causal inference (or there are substantial deviations from the model assumptions). Users may code the binary exposure inversely (i.e., change the reference level) and manually transform the final results backward to avoid positive infinities. See **Supplementary Note, Section SN12** for more details.  
+This may happen in double log-linear models when the exposure effect is strong and positive, and the information is relatively lacking for a precise causal inference (or there are substantial deviations from the model assumptions). Users may code the binary exposure inversely (i.e., change the reference level) and manually transform the final results backward to avoid positive infinities.  
 1. This function will transform b1 backward: `rev_b1<-function(b1_est,lower,upper){c(b1_est=-b1_est,lower=-upper,upper=-lower)}`  
 2. Note that if the recoded version also outputs infinities, the transformed RR will be zero. For example, if b1 = -0.51 (-1.62, Inf), the transformed RR will be 1.67 (0.00, 5.05).  
   
