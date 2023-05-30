@@ -83,7 +83,7 @@ We will start with an example where the exposure is continuous and all data are 
 	                      control_p12=list(stage1_simplification=T),
 	                      data_nohp=fit_mmqr$data_me_mo_q_re)
 	summary.mrp(fit_p2,sd(dat$x))
-![result1](https://user-images.githubusercontent.com/117837946/235352902-a8a67ef1-6f9b-4ed9-93f0-be9fa9b4975f.png)  
+![result1](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/73c66542-b6ad-474d-84e6-9447453f14e3)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
   
 Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.423503675 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
@@ -163,7 +163,7 @@ The following is an example for binary exposures.
 	                    est_type="p2",snp_exp_check=F,p_snp=5e-8,
 	                    control_p12=list(stage1_simplification=T),data_p12=dat_bi3)
 	summary.mrp(fit_p2,1)
-![result4](https://user-images.githubusercontent.com/117837946/235352922-98d5e56e-a731-41b0-aeab-5ad273f79cc1.png)  
+![result4](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/5db63b0c-b351-4651-b7cd-fe9dd3c062e5)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
   
 Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.08295010 is the standard error for 1-exp(-b1) but not b1, and 0.22006440 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
