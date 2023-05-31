@@ -2,7 +2,7 @@
 
 MR-PROLLIM is an R package that implements the MR-PROLLIM algorithms.  
 
-Mendelian randomization (MR) is a statistical technique that uses genetic variants as instrumental variables (IVs) to infer causality between traits. In dealing with a binary outcome, there are two challenging barriers on the way towards a valid MR analysis. The first one is the inconsistency of the traditional ratio estimator. Briefly, this estimator is consistent for neither the conditional logarithmic odds ratio (OR) defined by a logistic regression nor the population-averaged one given by an ideal randomized controlled trial (RCT). The second barrier, which may cause substantial distortions to MR results, is the potential horizontal pleiotropy of SNPs.  
+Mendelian randomization (MR) is a statistical technique that uses genetic variants as instrumental variables (IVs) to infer causality between traits. In dealing with a binary outcome, there are two challenging barriers on the way towards a valid MR analysis. The first one is the inconsistency of the traditional ratio estimator. Briefly, this estimator is consistent for neither the conditional logarithmic odds ratio (OR) defined by a logistic model nor the population-averaged one given by an ideal randomized controlled trial (RCT). The second barrier, which may cause substantial distortions to MR results, is the potential horizontal pleiotropy of SNPs.  
 
 MR-PROLLIM aims to surmount both the barriers. It adopts Pleiotropy-RObust Log-LInear Model (PROLLIM) to parameterize the associations between traits and uses risk ratio (RR), a collapsible effect measure, to define the causality. MR-PROLLIM currently consists of three different method series, of which two are novel and named as random-effects and fixed-effects MR-PROLLIM, respectively. The third method series is a collection of classical outlier-robust MR algorithms, including the weighted median, weighted mode, _Q_ statistic-based outlier removal, and additive random-effects combination. These classical algorithms are adapted to fit the log-linear models. MR-PROLLIM also accounts for the form of the exposure. It currently supports continuous and binary exposures.  
 
@@ -20,9 +20,9 @@ Use `library(MRprollim)` to load the package.
 
 ***
 ### Flowchart for using MR-PROLLIM
-![Flowchart for MR-PROLLIM package2](https://user-images.githubusercontent.com/117837946/219939767-a84f0730-6626-4cc0-9df0-29dbbed8a191.png)
+![Flowchart for SNP selection](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/f93e02e1-39e4-4630-a940-11780eaf42d3)  
 We recommend a two-step SNP selection procedure in MR-PROLLIM practice:  
-1. First-step SNP selection: Obtain a group of candidate SNPs according to external GWAS summary data or using fast GWAS algorithms. These candidates are significant and nominally independent (e.g., LD _r_<sup>2</sup> < 0.05). The first-step _P_ threshold may be set loosely to include a few thousand candidate SNPs.
+1. First-step SNP selection: Obtain a group of candidate SNPs according to external GWAS summary data or using fast GWAS algorithms. These candidates are significant and (approximately) independent. The first-step _P_ threshold may be set loosely to include a few thousand candidate SNPs.
 
 2. Second-step SNP selection: Select according to Wald _P_ values calculated based on individual-level data. The second-step _P_ threshold may be stricter and should keep the probability that one zero-effect SNP passes these two sequential tests at a low level. This probability can be estimated with `calcu_fpr` if the two tests are correlated. Otherwise, it can be simply calculated as `first-step threshold * second-step threshold`.
 
@@ -50,7 +50,7 @@ We will start with an example where the exposure is continuous and all data are 
 	#The global_search procedure may take several minutes. We set genoud_control$pop.size = 100 to shorten the running time.
 	#If you are conducting a formal analysis. We do not recommend to lower genoud_control$pop.size.
 	#The Wald P threshold is set to 1e-5 for simplicity.
-	fit_p3<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
+	fit_p3<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),dt=T,mc.cores=2,parallel_trace=F,
 	                      est_type="p3",p_snp=1e-5,
 	                      twosample_data=NULL,
 	                      control_p3=list(n_snp_limit=50),
@@ -69,7 +69,7 @@ We will start with an example where the exposure is continuous and all data are 
 	#If you have installed ggplot2 and plotly, you can try plot.mrp.p3(fit_p3,interactive=T) to produce interactive plots.
 
 	#The following code will implement the MR-PROLLIM classical algorithms.
-	fit_mmqr<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
+	fit_mmqr<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),dt=T,mc.cores=2,parallel_trace=F,
 	                        est_type="me_mo_q_re",p_snp=5e-8,
 	                        twosample_data=NULL,
 	                        control_me_mo_q_re=NULL)
@@ -77,7 +77,7 @@ We will start with an example where the exposure is continuous and all data are 
 
 	#The following code will implement the robust fixed-effects MR-PROLLIM algorithm (with first-stage simplification).
 	#Data from fit_mmqr can be used to accelerate the procedure.
-	fit_p2<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
+	fit_p2<-est_proc_cont(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),dt=T,mc.cores=2,parallel_trace=F,
 	                      est_type="p2",p_snp=5e-8,
 	                      twosample_data=NULL,
 	                      control_p12=list(stage1_simplification=T),
@@ -86,9 +86,9 @@ We will start with an example where the exposure is continuous and all data are 
 ![result1](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/73c66542-b6ad-474d-84e6-9447453f14e3)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.423503675 is the standard error for atanh(r) but not r. We assume the estimator of atanh(r) approximately follows a normal distribution.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.423503675 is the standard error for atanh(r) but not r.  
   
-If abnormal conditions are detected, `$message` here should contain diagnostic messages, see **Deal with abnormal cases** below.  
+If abnormal conditions are detected, `$message` should contain diagnostic messages, see **Deal with abnormal cases** below.  
   
   
 ![plot1](https://user-images.githubusercontent.com/117837946/235285871-f659147a-becc-4d51-b63b-cbd86813f8ca.png)  
@@ -97,11 +97,9 @@ Above are the classification plots for random-effects MR-PROLLIM. See our paper 
 ![plot2](https://user-images.githubusercontent.com/117837946/235285892-7a8f9261-b50c-4445-9971-8e8d413bb95c.png)  
 Above are the interactive versions of the classification plots. They may help users quickly locate which SNPs are highly likely to have pleiotropic effects or which SNPs are relatively ambiguous.  
   
-Users may also draw their own classification plots with the data returned by `plot.mrp.p3(fit_p3,obj_name="plot_data")`, which will create an R object named "plot_data" in the global environment.  
-  
 See results of the MR-PROLLIM classical methods and fixed-effects MR-PROLLIM at [result_mmqr](https://user-images.githubusercontent.com/117837946/235285921-fe67e815-ebca-4cde-8bbe-16e1d9ebc00e.png) and [result_fe_MP](https://user-images.githubusercontent.com/117837946/235285935-bca34127-d4ff-4426-8908-b984922f8781.png), respectively.  
 ***
-The next example corresponds to two-sample MR (continuous exposure only).  
+The next example corresponds to two-sample MR (continuous exposure only; individual-level data).  
 
 	#Generate two-sample data
 	#The true effect (log RR) is 0.3
@@ -110,7 +108,7 @@ The next example corresponds to two-sample MR (continuous exposure only).
 	set.seed(200,kind="L'Ecuyer-CMRG")
 	dat<-get_cont_data2(n_exp=70000,n_out=30000)
 
-	fit_p3<-est_proc_cont(x=dat$x0,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
+	fit_p3<-est_proc_cont(x=dat$x0,y=dat$y,g=dat$g,c=list(cbind(dat$c)),dt=T,mc.cores=2,parallel_trace=F,
 	                      est_type="p3",p_snp=1e-5,
 	                      twosample_data=list(g=dat$g0,c=list(cbind(dat$c0))),
 	                      control_p3=list(n_snp_limit=50),
@@ -118,13 +116,13 @@ The next example corresponds to two-sample MR (continuous exposure only).
 	summary.mrp(fit_p3,sd(dat$x0))
 	plot.mrp.p3(fit_p3,interactive=F)
 
-	fit_mmqr<-est_proc_cont(x=dat$x0,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
+	fit_mmqr<-est_proc_cont(x=dat$x0,y=dat$y,g=dat$g,c=list(cbind(dat$c)),dt=T,mc.cores=2,parallel_trace=F,
 	                        est_type="me_mo_q_re",p_snp=5e-8,
 	                        twosample_data=list(g=dat$g0,c=list(cbind(dat$c0))),
 	                        control_me_mo_q_re=NULL)
 	summary.mrp(fit_mmqr,sd(dat$x0))
 
-	fit_p2<-est_proc_cont(x=dat$x0,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
+	fit_p2<-est_proc_cont(x=dat$x0,y=dat$y,g=dat$g,c=list(cbind(dat$c)),dt=T,mc.cores=2,parallel_trace=F,
 	                      est_type="p2",p_snp=5e-8,
 	                      twosample_data=list(g=dat$g0,c=list(cbind(dat$c0))),
 	                      control_p12=list(stage1_simplification=T),
@@ -142,10 +140,10 @@ The following is an example for binary exposures.
 	#estimating procedures (p1, p2, and me_mo_q_re). Note that random-effects MR-PROLLIM (p3) always calculates the SNP-exposure effects
 	#unless data_p3_k, data_p3, or data_p3_opt is provided. We set snp_exp_check=F here for me_mo_q_re and p2 because data_p32data_me_mo_q_re
 	#and data_p32data_p12 have already conducted the SNP selection.
-	dat_bi<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=5,parallel_trace=F,
+	dat_bi<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),dt=T,mc.cores=5,parallel_trace=F,
 	                    est_type="p3",snp_exp_check=F,p_snp=1e-5,
 	                    control_p3=list(n_snp_limit=50,inspect_data_p3=T))
-	fit_p3<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
+	fit_p3<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),dt=T,mc.cores=2,parallel_trace=F,
 	                    est_type="p3",snp_exp_check=F,p_snp=1e-5,
 	                    control_p3=list(n_snp_limit=50),data_p3=dat_bi,
 	                    control_global_search=list(global_search=T,genoud_control=list(pop.size=100)))
@@ -153,22 +151,22 @@ The following is an example for binary exposures.
 	plot.mrp.p3(fit_p3,interactive=F)
 
 	dat_bi2<-data_p32data_me_mo_q_re(data_p3=dat_bi,length_all=length(dat$x),p_cut=5e-8)
-	fit_mmqr<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
+	fit_mmqr<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),dt=T,mc.cores=2,parallel_trace=F,
 	                      est_type="me_mo_q_re",snp_exp_check=F,p_snp=5e-8,
 	                      control_me_mo_q_re=NULL,data_me_mo_q_re=dat_bi2)
 	summary.mrp(fit_mmqr,1)
 
 	dat_bi3<-data_p32data_p12(data_p3=dat_bi,p_cut=5e-8)
-	fit_p2<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),c_inherit=T,dt=T,mc.cores=2,parallel_trace=F,
+	fit_p2<-est_proc_bi(x=dat$x,y=dat$y,g=dat$g,c=list(cbind(dat$c)),dt=T,mc.cores=2,parallel_trace=F,
 	                    est_type="p2",snp_exp_check=F,p_snp=5e-8,
 	                    control_p12=list(stage1_simplification=T),data_p12=dat_bi3)
 	summary.mrp(fit_p2,1)
 ![result4](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/5db63b0c-b351-4651-b7cd-fe9dd3c062e5)  
-This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
+This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3).  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.08295010 is the standard error for 1-exp(-b1) but not b1, and 0.22006440 is the standard error for atanh(r). We assume the estimators of 1-exp(-b1) and atanh(r) approximately follow normal distributions.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.08295010 is the standard error for 1-exp(-b1) but not b1, and 0.22006440 is the standard error for atanh(r).  
 ***
-The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection. There are several other recommendations about setting the threshold in **Table S10** of our paper, though they may not be as important as controlling for the type I error.  
+The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection. There are several other recommendations about setting the threshold in Table S11 of our paper, though they may not be as important as controlling for the type I error.  
 
 	set.seed(400,kind="L'Ecuyer-CMRG")
 	n<-10000
@@ -184,14 +182,14 @@ The following example shows how to use the function `calcu_fpr`, which may help 
 	  se[i]<-sqrt(vcov(fit)[2,2])
 	}
 
-	#Users should ensure SNPs in summary_data and g have been aligned (i.e., coded in the same way) before using calcu_fpr.
-	#The function will recode 2 SNPs because the genotypes that correspond to two copies of the major allele seem to be coded with 2.
+	#Users should ensure SNPs in summary_data and g **have been aligned** (i.e., coded in the same way) before using calcu_fpr.
+	#The function will recode 2 SNPs because having two copies of the major allele seems to be coded with 2.
+	#SNPs in summary_data will be recoded as well. Such recoding may occur for SNPs with minor allele frequencies close to 0.5. 
 	#The function will automatically remove 3 SNPs because they do not satisfy n_min_limit.
 	fit<-calcu_fpr(p1=1e-3,p2=c(1e-5,1e-6,1e-7),summary_data=data.frame(snp=paste0("rs",1:1000),eff=eff,se=se),
-	               x=x,g=g,c=NULL,c_inherit=T,type="c",
-	               n_min_limit=100,
-	               mc.cores=5,parallel_trace=F,dt=T,cd=T,
-	               cover=0.9999)
+	               x=x,g=g,c=NULL,type="c",
+	               cd=T,cd_g_code=T,n_min_limit=100,
+	               mc.cores=5,parallel_trace=F,dt=T)
 	fit$p_fpr
 ***
 The following example shows how to use the function `get_sig_snp`, which may be useful if there are a large number of candidate SNPs before a formal MR analysis.
@@ -209,8 +207,8 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 
 	#Six SNPs will be recoded.
 	#Five SNPs will be removed because they do not satisfy n_min_limit.
-	fit<-get_sig_snp(x=x,g=g,c=list(cbind(c)),c_inherit=T,type="c",
-	                 p_cut=c(1e-5),cd_g_code=T,trinary_only=T,n_min_limit=100,
+	fit<-get_sig_snp(x=x,g=g,c=list(cbind(c)),type="c",p_cut=c(1e-5),
+	                 cd=T,cd_g_code=T,n_min_limit=100,
 	                 mc.cores=5,parallel_trace=F,dt=T)
 	summary(fit$p);hist(fit$p)
 	fit$sig_snp[[1]]
@@ -227,8 +225,8 @@ MR-PROLLIM may require a relatively long time to obtain the results. We generall
 ### Deal with abnormal cases  
 **Abnormal case 1**: MR-PROLLIM unexpectedly removes a large number of SNPs with 'NA_gradient' warnings.  
   
-This may happen if some of the predicted probabilities of a log-linear regression are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases (see **Supplementary Text S5** of our paper for more details):  
-1. Remove unnecessary control variables. Variables that are strong but not likely to influence the validity of MR-PROLLIM (e.g., age) can be considered as unnecessary.  
+This may happen if some of the predicted probabilities of a log-linear regression are > 1, which is typically caused by inappropriate forms of control variables that are strongly associated with the exposure and/or outcome. There are several ways to avoid such cases (see Section S5 in our supplementary materials for details):  
+1. Remove unnecessary control variables. Variables that are not likely to influence the validity of MR-PROLLIM (e.g., age) can be considered as unnecessary.  
 2. Discretize continuous control variables.  
 3. Change the forms of continuous control variables. For example, log(age) may be a more appropriate control variable than age for log-linear models.  
 4. Modify the extreme values of control variables.  
@@ -237,7 +235,7 @@ This may happen if some of the predicted probabilities of a log-linear regressio
 **Abnormal case 2**: summary.mrp says that s1_hat may be too small.  
   
 If s1 = 0, the causal parameter is unidentifiable. In this case, we recommend users fit the Egger or intercept model.  
-To refit the data with an alternative random-effects MR-PROLLIM model, users can use the `data_remp2data_p3_opt` function to transform fit_p3 to data_p3_opt and input data_p3_opt to the main estimating function of MR-PROLLIM.  
+To refit the data with an alternative random-effects MR-PROLLIM model, users can use `data_remp2data_p3_opt` function to transform fit_p3 to data_p3_opt and input data_p3_opt to the main estimating function of MR-PROLLIM.  
 1. Let MR-PROLLIM automatically decide which model to use: `control_p3 = list(p1_sp=1, p2_sp=0, r_sp=NULL, model_u2=T, Egger="auto")`  
 2. Fit the Egger model: `control_p3 = list(p1_sp=1, p2_sp=0, r_sp=NULL, model_u2=T, Egger=T)`  
 3. Fit the intercept model: `control_p3 = list(p1_sp=1, p2_sp=0, r_sp=NULL, model_u2=T, Egger=F)`  
@@ -245,16 +243,16 @@ To refit the data with an alternative random-effects MR-PROLLIM model, users can
   
 **Abnormal case 3**: summary.mrp says that a large p1_hat*p2_hat is detected.  
   
-A large p1_hat*p2_hat means a large information loss for the causal inference. Users are recommended to judge whether the current model is appropriate. See **Supplementary Text S8** for more details.  
-1. The heterogeneity _P_ can be derived from Procedure 'me_mo_q_re' with the same final SNPs. The results are stored in `fit_mmqr$heterogeneity_test`.    
+A large p1_hat*p2_hat means a large information loss for the causal inference. Users are recommended to judge whether the current model is appropriate. See Section S8 for more details.  
+1. The heterogeneity _P_ can be derived from Procedure 'me_mo_q_re' with the same SNPs. The results are stored in `fit_mmqr$heterogeneity_test`.    
 2. Fit the reduced model: `control_p3 = list(p1_sp=NULL, p2_sp=1, r_sp=NULL, model_u2=T)`  
 3. Fit the zero-correlation model: `control_p3 = list(p1_sp=NULL, p2_sp=0, r_sp=NULL, model_u2=T)`  
   
   
 **Abnormal case 4**: MR-PROLLIM outputs positive infinities as point and/or interval estimates.  
   
-This may happen in double log-linear models when the exposure effect is strong and positive, and the information is relatively lacking for a precise causal inference (or there are substantial deviations from the model assumptions). Users may code the binary exposure inversely (i.e., change the reference level) and manually transform the final results backward to avoid positive infinities.  
-1. This function will transform b1 backward: `rev_b1<-function(b1_est,lower,upper){c(b1_est=-b1_est,lower=-upper,upper=-lower)}`  
+This may happen in double log-linear models when the exposure effect is strongly positive, and the information is relatively lacking for a precise causal inference (or there are substantial deviations from the model assumptions). Users may code the binary exposure inversely (i.e., change the reference level) and manually transform the final results backward to avoid positive infinities.  
+1. This simple function will transform b1 backward: `rev_b1<-function(b1_est,lower,upper){c(b1_est=-b1_est,lower=-upper,upper=-lower)}`  
 2. Note that if the recoded version also outputs infinities, the transformed RR will be zero. For example, if b1 = -0.51 (-1.62, Inf), the transformed RR will be 1.67 (0.00, 5.05).  
   
   
@@ -281,4 +279,4 @@ If some of these SNPs seem to be bias-introducing, users may directly remove the
 ### Contact us
 Please contact us via email at mintaoli_pku@163.com for queries, bug reports, or suggestions about this package.  
 Contact the first author (Mintao Li) at limintao@pku.edu.cn.  
-Contact the corresponding author at jzjia@pku.edu.cn (Professor Jinzhu Jia) or huang.tao@pku.edu.cn (Professor Tao Huang).
+Contact the corresponding author at jzjia@math.pku.edu.cn (Professor Jinzhu Jia) or huang.tao@pku.edu.cn (Professor Tao Huang).
