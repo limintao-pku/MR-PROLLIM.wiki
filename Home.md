@@ -215,12 +215,13 @@ The following example shows how to use the function `get_sig_snp`, which may be 
 
 ***
 ### Notes
-MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **RStudio server on Linux**, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of each of your processes is expected to be close to 100%. Otherwise, the parallel computation may be inefficient. One possible way to fix it is to reinstall R following the steps on the official website of R (not RStudio; see https://cloud.r-project.org/ or https://cran.r-project.org/src/base/R-4/).
+MR-PROLLIM relies on the `parallel` package to perform parallel computations. If you are using **RStudio server on Linux**, please use `top` on the terminal to check whether parallelization is correctly implemented. The %CPU of each of your processes is expected to be close to 100%. Otherwise, the parallel computation may be inefficient. One possible way to fix it is to reinstall R following the steps on the official website of R (not RStudio; see https://cloud.r-project.org/ or https://cran.r-project.org/src/base/R-4/).  
   
 Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a random seed** (`set.seed`) before running `est_proc_cont`, `est_proc_bi` and `calcu_fpr`.  
   
 MR-PROLLIM may require a relatively long time to obtain the results. We generally need to wait for 1-2 hours per trait pair when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; 12 control variables; implement all MR-PROLLIM algorithms) on a Linux platform (20 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
-
+  
+Estimating the prior distribution of k1 and k2 (for random-effects MR-PROLLIM only; start with the printed message "Start nlminb optimizing for parameters of k_prior") generally takes less than one minute. If this procedure runs for an excessively long time, users may try to change the starting point, such as `control_est_k_prior = list(start=c(0, 0, -1, -1, 0))`.  
 ***
 ### Deal with abnormal cases  
 **Abnormal case 1**: MR-PROLLIM unexpectedly removes a large number of SNPs with 'NA_gradient' warnings.  
