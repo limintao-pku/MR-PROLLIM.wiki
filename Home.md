@@ -82,11 +82,11 @@ We will start with an example where the exposure is continuous and all data are 
 	                      twosample_data=NULL,
 	                      control_p12=list(stage1_simplification=T),
 	                      data_nohp=fit_mmqr$data_me_mo_q_re)
-	summary.mrp(fit_p2,sd(dat$x))
-![result1](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/73c66542-b6ad-474d-84e6-9447453f14e3)  
+	summary.mrp(fit_p2,sd(dat$x)) 
+![result1](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/20d04285-b378-435a-9954-d32d125017eb)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3) with RStuido on Windows.  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.423503675 is the standard error for atanh(r) but not r.  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a continuous exposure, 0.422100222 is the standard error for atanh(r) but not r.  
   
 If abnormal conditions are detected, `$message` should contain diagnostic messages, see **Deal with abnormal cases** below.  
   
