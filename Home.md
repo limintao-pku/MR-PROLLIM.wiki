@@ -94,7 +94,7 @@ If abnormal conditions are detected, `$message` should contain diagnostic messag
 ![plot1](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/a0e90917-1fc8-4d9f-9425-e09ea4a9d419)  
 Above are the classification plots for random-effects MR-PROLLIM. See our paper for more details about these figures.  
   
-![plot2](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/81dde034-ec7d-49e7-8bde-8cdffa9a825e)  
+![plot2](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/04943cba-3148-4a57-99d8-014fe5d7ab71)  
 Above are the interactive versions of the classification plots. They may help users quickly locate which SNPs are highly likely to have pleiotropic effects or which SNPs are relatively ambiguous.  
   
 See results of the MR-PROLLIM classical methods and fixed-effects MR-PROLLIM at [result_mmqr](https://user-images.githubusercontent.com/117837946/235285921-fe67e815-ebca-4cde-8bbe-16e1d9ebc00e.png) and [result_fe_MP](https://user-images.githubusercontent.com/117837946/235285935-bca34127-d4ff-4426-8908-b984922f8781.png), respectively.  
