@@ -221,7 +221,7 @@ Most MR-PROLLIM algorithms require random sampling. It is recommended to **set a
   
 MR-PROLLIM may require a relatively long time to obtain the results. We generally need to wait for 1-2 hours per trait pair when analyzing the UKB data (about 340 thousand individuals and several hundred final SNPs; 12 control variables; implement all MR-PROLLIM algorithms) on a Linux platform (20 logical cores and 4Gb RAM per core are available; Intel Xeon E5-2697A V4).  
   
-Estimating the prior distribution of k1 and k2 (for random-effects MR-PROLLIM only; start with the printed message "Start nlminb optimizing for parameters of k_prior") generally finishes within a few seconds or minutes. If this procedure runs for an excessively long time, users may try to change the starting point, such as `control_est_k_prior = list(start=c(0, 0, -1, -1, 0))`.  
+Estimating the prior distribution of k1 and k2 (for random-effects MR-PROLLIM only; start with the printed message "Start nlminb optimizing for parameters of k_prior") generally finishes within a few seconds or minutes. If this procedure runs for an excessively long time, users may try to change the starting point, such as `control_est_k_prior = list(start=c(0, 0, -1, -1, 0), auto_s_offset=2)`.  
 ***
 ### Deal with abnormal cases  
 **Abnormal case 1**: MR-PROLLIM unexpectedly removes a large number of SNPs with 'NA_gradient' warnings.  
