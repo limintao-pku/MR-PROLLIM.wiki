@@ -37,6 +37,7 @@ We will start with an example where the exposure is continuous and all data are 
 	#MR-PROLLIM provides several functions to generate artificial individual-level data.
 	#The true effect (log RR) is 0.3
 	#The sample size is 50,000
+	#More details can be found in View(get_cont_data)
 	dat<-get_cont_data(n=50000)
 
 	#To see how many logical cores are available. All examples on this page will use 2 or 5 cores.
@@ -132,7 +133,7 @@ The next example corresponds to two-sample MR (continuous exposure only; individ
 The following is an example for binary exposures.  
 
 	set.seed(300,kind="L'Ecuyer-CMRG")
-	#The true effect (log RR) is 0.3
+	#The true effect (log RR) is -0.3
 	#The sample size is 70,000
 	dat<-get_bi_data(n=70000)
 
@@ -161,10 +162,10 @@ The following is an example for binary exposures.
 	                    est_type="p2",snp_exp_check=F,p_snp=5e-8,
 	                    control_p12=list(stage1_simplification=T),data_p12=dat_bi3)
 	summary.mrp(fit_p2,1)
-![result4](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/5db63b0c-b351-4651-b7cd-fe9dd3c062e5)  
+![result4](https://github.com/limintao-pku/MR-PROLLIM/assets/117837946/924c2351-b068-43ff-b8eb-b50e0cb54393)  
 This screenshot shows the printed messages and result summaries of random-effects MR-PROLLIM (Procedure 3).  
   
-Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.08295010 is the standard error for 1-exp(-b1) but not b1, and 0.22006440 is the standard error for atanh(r).  
+Note that the `se_asy_norm` column contains asymptotic standard errors for transformed parameters. In this case with a binary exposure, 0.05882444 is the standard error for 1-exp(-b1) but not b1, and 0.22302267 is the standard error for atanh(r).  
 ***
 The following example shows how to use the function `calcu_fpr`, which may help users decide the Wald _P_ threshold, especially when the first-step SNP selection is correlated with the second-step selection. There are several other recommendations about setting the threshold in Table S11 of our paper, though they may not be as important as controlling for the type I error.  
 
