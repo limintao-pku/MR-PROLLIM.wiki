@@ -14,8 +14,6 @@ MR-PROLLIM is specially designed for **binary outcomes**. But if a continuous ou
 ### Installation
 To install MR-PROLLIM, run `install.packages("remotes"); remotes::install_github("limintao-pku/MR-PROLLIM")` or `install.packages("devtools"); devtools::install_github("limintao-pku/MR-PROLLIM")`.  
   
-MR-PROLLIM currently relies on the `stringr` package (may be removed in future versions). Installation of `stringr` may take a relatively long time on Linux.  
-
 Use `library(MRprollim)` to load the package.  
 
 ***
@@ -276,6 +274,10 @@ If some of these SNPs seem to be bias-introducing, users may directly remove the
 1. Apply stricter criteria to the removal of likely pleiotropic SNPs. For example, increase `control_p12$p2_hp_p` in `est_proc_cont` or `control_p12$p2_cut/p2_cut2` in `est_proc_bi` to 0.1 (default is 0.05).  
 2. Disable the outlier removal procedure (i.e., set `control_p12$outlier_detect = F`), if there are only several suitable SNPs and heterogeneity is detected among them (in case the procedure removes the "right" SNPs and keeps the "wrong" SNPs).  
 3. Turn to MR-PROLLIM without the first-stage simplification (i.e., set `control_p12$stage1_simplification = F`).  
+  
+***
+### Reference
+A preprint of our paper is deposited on bioRxiv (https://www.biorxiv.org/content/10.1101/2023.06.03.543587v1).
   
 ***
 ### Contact us
